@@ -63,7 +63,7 @@
     grid-template-columns: repeat(3, 1fr);
   }
   .pos-grid-layout {
-    grid-template-columns: 1fr 365px;
+    grid-template-columns: minmax(0, 1fr) 365px;
   }
 }
 
@@ -81,7 +81,7 @@
     padding-bottom: calc(var(--mobile-nav-height) + 70px);
   }
   .pos-grid-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   /* Drawer deslizable para el carrito en móvil */
   .order-cart-panel {

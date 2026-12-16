@@ -3,9 +3,14 @@
    ========================================================================== */
 .pos-grid-layout {
   display: grid;
-  grid-template-columns: 1fr 405px;
+  grid-template-columns: minmax(0, 1fr) 405px;
   gap: 1.35rem;
   align-items: start;
+}
+
+/* Evita que el contenido (barra de categorías, tablas) empuje el panel de la orden fuera de pantalla */
+.pos-grid-layout > * {
+  min-width: 0;
 }
 
 /* Cabecera de Catálogo con filtros y toggle Grid/Lista estilo Shoppy */
@@ -554,7 +559,6 @@
   min-width: 52px;
   padding: 0.38rem 0.5rem;
   border-radius: var(--radius-pill);
-  border: 1px solid #D1DFXF;
   border: 1px solid #CBD5E1;
   background: #FFFFFF;
   font-weight: 700;
