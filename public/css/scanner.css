@@ -1,0 +1,335 @@
+/* ESCÁNER OSCURO INMERSIVO IDÉNTICO A LA PANTALLA IZQUIERDA DE "SELL EASE" */
+.scanner-dark-card {
+  background: var(--bg-scanner-dark);
+  color: #FFFFFF;
+  border: 1px solid #1E293B;
+  max-width: 440px;
+}
+
+.scanner-dark-card .modal-head {
+  border-bottom-color: #1E293B;
+}
+
+.scanner-dark-card .icon-close-btn {
+  background: #1E293B;
+  border-color: #334155;
+  color: #E2E8F0;
+}
+
+.sellease-scanner-hero {
+  text-align: center;
+  padding: 0.25rem 0.5rem 0.5rem;
+}
+
+.sellease-scanner-hero h4 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+
+.sellease-scanner-hero p {
+  font-size: 0.8rem;
+  color: #94A3B8;
+  line-height: 1.4;
+}
+
+.scanner-frame-wrap {
+  position: relative;
+  width: 260px;
+  height: 230px;
+  margin: 0.6rem auto 1rem;
+  background: #FFFFFF;
+  padding: 12px;
+  border-radius: 24px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+}
+
+.scanner-video-box {
+  width: 100%;
+  height: 100%;
+  background: #020617;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scanner-video-box video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scan-laser-line {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: var(--blue-primary);
+  box-shadow: 0 0 10px var(--blue-primary);
+  animation: laserMove 2s infinite ease-in-out;
+}
+
+@keyframes laserMove {
+  0%, 100% { top: 20%; }
+  50% { top: 80%; }
+}
+
+.scanner-confirmed-pill {
+  position: absolute;
+  bottom: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--blue-primary);
+  color: #FFFFFF;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.3rem 0.9rem;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.45);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.scanner-result-card {
+  background: #1E293B;
+  border: 1px solid #334155;
+  border-radius: var(--radius-lg);
+  padding: 0.85rem 1rem;
+}
+
+.sim-chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.sim-chip {
+  background: #0F172A;
+  border: 1px solid #334155;
+  color: #E2E8F0;
+  padding: 0.38rem 0.7rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.sim-chip:hover {
+  border-color: var(--blue-primary);
+  background: rgba(59, 130, 246, 0.2);
+}
+
+
+/* ==========================================================================
+   MEJORAS DEL ESCÁNER: marco adaptable, herramientas, estados y escaneo continuo
+   ========================================================================== */
+.scanner-frame-wrap {
+  width: min(100%, 360px);
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+.scanner-video-box video.mirrored {
+  transform: scaleX(-1);
+}
+
+/* Visor con esquinas */
+.scanner-reticle {
+  position: absolute;
+  inset: 16% 8%;
+  pointer-events: none;
+}
+
+.scanner-reticle span {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 3px solid rgba(255, 255, 255, 0.92);
+}
+
+.scanner-reticle span:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 8px; }
+.scanner-reticle span:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 8px; }
+.scanner-reticle span:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 8px; }
+.scanner-reticle span:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 8px; }
+
+/* Destello al leer un código */
+.scanner-flash {
+  position: absolute;
+  inset: 0;
+  background: rgba(110, 231, 183, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scanner-flash.go {
+  animation: scanFlash 0.45s ease-out;
+}
+
+@keyframes scanFlash {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* Botones sobre el video: linterna y cambio de cámara */
+.scanner-tools {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 3;
+}
+
+.scanner-tool-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(6px);
+  color: #FFFFFF;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.scanner-tool-btn[hidden] { display: none; }
+
+.scanner-tool-btn.on {
+  background: var(--amber-accent);
+  border-color: var(--amber-accent);
+  color: #111827;
+}
+
+/* Mensaje de error / sin cámara */
+.scanner-overlay-msg {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: rgba(2, 6, 23, 0.92);
+  color: #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.scanner-overlay-msg[hidden] { display: none; }
+
+.scanner-overlay-msg > i {
+  font-size: 2rem;
+  color: var(--amber-accent);
+}
+
+/* Estados de la píldora */
+.scanner-confirmed-pill.warn { background: var(--amber-accent); color: #111827; }
+.scanner-confirmed-pill.err { background: #475569; box-shadow: none; }
+.scanner-confirmed-pill.loading i { animation: scanSpin 0.9s linear infinite; }
+
+@keyframes scanSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Escaneo continuo */
+.scanner-continuous {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: #CBD5E1;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.4rem;
+}
+
+.scanner-continuous input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue-primary);
+}
+
+.scanner-last {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(110, 231, 183, 0.45);
+  border-radius: var(--radius-lg);
+  padding: 0.65rem 0.8rem;
+  animation: softSlide 0.18s ease;
+}
+
+.scanner-last[hidden] { display: none; }
+
+.scanner-last.warn {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.scanner-last-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #0F172A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.scanner-last-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.scanner-last-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+}
+
+.scanner-last-info strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scanner-last-info span { color: #A7F3D0; font-size: 0.74rem; }
+.scanner-last.warn .scanner-last-info span { color: #FCD34D; }
+
+.scanner-last-btn {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+/* Modo demostración plegable */
+.scanner-demo { margin-top: 0.2rem; }
+
+.scanner-demo summary {
+  font-size: 0.72rem;
+  color: #94A3B8;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+
+.scanner-demo summary::-webkit-details-marker { display: none; }

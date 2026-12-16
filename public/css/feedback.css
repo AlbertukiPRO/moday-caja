@@ -1,0 +1,57 @@
+/* Ticket Térmico POS 58mm / 80mm */
+.thermal-paper {
+  width: 300px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  color: #000000;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 16px 14px;
+  border: 1px dashed #CBD5E1;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+
+.t-center { text-align: center; }
+.t-dash { border-top: 1px dashed #000; margin: 8px 0; }
+.t-row { display: flex; justify-content: space-between; margin: 3px 0; }
+.t-bold-row { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin: 6px 0; }
+
+/* Code Block para JSON & RHEL Backend */
+.code-pre {
+  background: #0F172A;
+  color: #E2E8F0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 1.15rem;
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+  max-height: 430px;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+/* Toasts Limpios */
+.toast-stack {
+  position: fixed;
+  bottom: 1.35rem;
+  right: 1.35rem;
+  z-index: 350;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.toast-pill {
+  background: var(--black-pill);
+  color: #FFFFFF;
+  padding: 0.72rem 1.15rem;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-float);
+  font-size: 0.84rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  animation: softSlide 0.2s ease;
+}
+

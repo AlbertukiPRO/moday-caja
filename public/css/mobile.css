@@ -1,0 +1,140 @@
+/* ==========================================================================
+   NAVEGACIÓN INFERIOR MÓVIL & FLOATING CART DRAWER ESTILO "SELL EASE"
+   ========================================================================== */
+.mobile-bottom-bar {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--mobile-nav-height);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-light);
+  z-index: 100;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0 0.5rem;
+  box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.05);
+}
+
+.mob-tab {
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  padding: 0.35rem 0.6rem;
+}
+
+.mob-tab i { font-size: 1.35rem; }
+.mob-tab.active { color: var(--blue-primary); font-weight: 700; }
+
+.mobile-cart-fab {
+  display: none;
+  position: fixed;
+  bottom: calc(var(--mobile-nav-height) + 12px);
+  left: 1rem;
+  right: 1rem;
+  background: var(--black-pill);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 0.88rem 1.25rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+  z-index: 95;
+  box-shadow: var(--shadow-float);
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .shoppy-kpi-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .pos-grid-layout {
+    grid-template-columns: 1fr 365px;
+  }
+}
+
+@media (max-width: 960px) {
+  .sidebar {
+    display: none;
+  }
+  .main-wrapper {
+    margin-left: 0;
+  }
+  .mobile-bottom-bar {
+    display: flex;
+  }
+  body {
+    padding-bottom: calc(var(--mobile-nav-height) + 70px);
+  }
+  .pos-grid-layout {
+    grid-template-columns: 1fr;
+  }
+  /* Drawer deslizable para el carrito en móvil */
+  .order-cart-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--mobile-nav-height);
+    top: auto;
+    max-height: 82vh;
+    overflow-y: auto;
+    z-index: 110;
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.22);
+    transform: translateY(115%);
+    transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .order-cart-panel.drawer-open {
+    transform: translateY(0);
+  }
+  .mobile-cart-fab.visible {
+    display: flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 0 1rem;
+  }
+  .cashier-info, .server-pill span.srv-txt {
+    display: none;
+  }
+  .workspace {
+    padding: 1rem;
+  }
+  .shoppy-kpi-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+  .kpi-cell {
+    border-right: none;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .mint-hero-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .form-2col {
+    grid-template-columns: 1fr;
+  }
+  .toast-stack {
+    bottom: calc(var(--mobile-nav-height) + 74px);
+    left: 1rem;
+    right: 1rem;
+  }
+}
+

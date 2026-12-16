@@ -1,0 +1,651 @@
+/* ==========================================================================
+   VISTA 1: CAJA RÁPIDA (POS) — GRID "SHOPPY" + ORDER CART "SELL EASE"
+   ========================================================================== */
+.pos-grid-layout {
+  display: grid;
+  grid-template-columns: 1fr 405px;
+  gap: 1.35rem;
+  align-items: start;
+}
+
+/* Cabecera de Catálogo con filtros y toggle Grid/Lista estilo Shoppy */
+.catalog-control-card {
+  padding: 1.25rem;
+}
+
+.catalog-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.catalog-heading {
+  font-size: 1.08rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.catalog-heading span.count {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.catalog-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.pos-inline-search {
+  position: relative;
+  min-width: 240px;
+  flex: 1;
+  max-width: 340px;
+}
+
+.pos-inline-search i {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+
+.pos-inline-search input {
+  width: 100%;
+  padding: 0.56rem 0.9rem 0.56rem 2.35rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--bg-subtle);
+  font-size: 0.86rem;
+}
+
+.pos-inline-search input:focus {
+  outline: none;
+  background: #FFF;
+  border-color: var(--blue-primary);
+}
+
+/* Toggle Grid / Lista estilo Shoppy */
+.view-toggle-group {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+}
+
+.view-toggle-btn {
+  width: 32px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.view-toggle-btn.active {
+  background: var(--indigo-soft);
+  color: var(--indigo-accent);
+}
+
+/* Tarjetas de Categorías estilo "Sell Ease" */
+.sellease-categories-row {
+  display: flex;
+  gap: 0.65rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  scrollbar-width: none;
+}
+.sellease-categories-row::-webkit-scrollbar { display: none; }
+
+.cat-card-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.95rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.16s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cat-card-pill:hover {
+  border-color: #CBD5E1;
+  background: var(--bg-subtle);
+}
+
+.cat-card-pill.active {
+  background: var(--blue-soft);
+  border-color: var(--blue-primary);
+}
+
+.cat-card-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--bg-app);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.cat-card-pill.active .cat-card-ico {
+  background: var(--blue-primary);
+  color: #FFF;
+}
+
+.cat-card-meta strong {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.cat-card-meta small {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* Grid de Productos combinando Shoppy Cards + Sell Ease Circular Steppers */
+.products-grid-view {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+  gap: 0.95rem;
+}
+
+.products-list-view {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.shoppy-product-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  transition: all 0.18s ease;
+}
+
+.shoppy-product-card:hover {
+  box-shadow: var(--shadow-hover);
+  border-color: #DCE3EC;
+  transform: translateY(-2px);
+}
+
+.products-list-view .shoppy-product-card {
+  flex-direction: row;
+  align-items: center;
+  padding: 0.75rem 1rem;
+}
+
+.spc-top {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+}
+
+.spc-thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.65rem;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.spc-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.spc-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.spc-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  line-height: 1.25;
+  margin-bottom: 2px;
+}
+
+.spc-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spc-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  margin-top: 0.45rem;
+}
+
+.spc-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.72rem;
+  border-top: 1px dashed var(--border-medium);
+  gap: 0.6rem;
+}
+
+.products-list-view .spc-footer {
+  border-top: none;
+  padding-top: 0;
+  min-width: 230px;
+  justify-content: flex-end;
+  gap: 1.2rem;
+}
+
+.spc-meta-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+}
+
+.spc-price {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.98rem;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.spc-stock {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Controles Circulares - / + idénticos a Sell Ease */
+.sellease-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.circle-step-btn {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.15s;
+}
+
+.circle-step-btn:active {
+  transform: scale(0.9);
+}
+
+.circle-step-btn.minus {
+  background: #E5E7EB;
+  color: var(--text-secondary);
+}
+
+.circle-step-btn.minus.has-qty {
+  background: #DBEAFE;
+  color: var(--blue-primary);
+}
+
+.circle-step-btn.plus {
+  background: var(--blue-primary);
+  color: #FFFFFF;
+  box-shadow: 0 3px 8px rgba(59, 130, 246, 0.3);
+}
+
+.circle-step-btn.plus:hover {
+  background: var(--blue-hover);
+}
+
+.stepper-count {
+  min-width: 18px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   PANEL DERECHO "ORDER CART" INSPIRADO EN "SELL EASE" (#EEF4FF)
+   ========================================================================== */
+.order-cart-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  padding: 1.15rem;
+  position: sticky;
+  top: calc(var(--topbar-height) + 1.2rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.order-cart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.order-cart-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Contenedor Azul Hielo Suave #EEF4FF estilo Sell Ease */
+.order-pastel-box {
+  background: var(--bg-cart-pastel);
+  border-radius: var(--radius-lg);
+  padding: 0.85rem;
+}
+
+.order-items-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 0.75rem;
+  max-height: 295px;
+  overflow-y: auto;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.order-empty-state {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.order-empty-state .empty-bubble {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  margin: 0 auto 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  color: #94A3B8;
+}
+
+.order-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.62rem 0;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.order-item-row:last-child {
+  border-bottom: none;
+}
+
+.oir-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.oir-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.oir-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.oir-name {
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.oir-meta {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+}
+
+.oir-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.oir-subtotal {
+  font-weight: 800;
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+/* Resumen Total Payment estilo Sell Ease */
+.payment-summary-area {
+  background: var(--bg-cart-pastel);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.total-payment-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.total-payment-label {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.total-payment-label small {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.total-payment-amount {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--blue-primary);
+}
+
+.pay-method-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.pay-pill-opt {
+  padding: 0.48rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.pay-pill-opt.active {
+  background: var(--black-pill);
+  border-color: var(--black-pill);
+  color: #FFFFFF;
+}
+
+.quick-cash-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.cash-chip {
+  flex: 1;
+  min-width: 52px;
+  padding: 0.38rem 0.5rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid #D1DFXF;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.76rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: center;
+}
+
+.cash-chip:hover {
+  border-color: var(--blue-primary);
+  color: var(--blue-primary);
+}
+
+.cash-chip.exact {
+  background: #DBEAFE;
+  border-color: #93C5FD;
+  color: #1D4ED8;
+}
+
+.customer-pay-input-wrap {
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+  border-radius: var(--radius-md);
+  padding: 0.45rem 0.8rem;
+}
+
+.customer-pay-input-wrap:focus-within {
+  border-color: var(--blue-primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+}
+
+.customer-pay-input-wrap span {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-right: 0.5rem;
+}
+
+.customer-pay-input-wrap input {
+  border: none;
+  outline: none;
+  width: 100%;
+  text-align: right;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.change-callout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: #D1FAE5;
+  color: #065F46;
+  border: 1px solid #A7F3D0;
+}
+
+.change-callout.missing {
+  background: #FEE2E2;
+  color: #991B1B;
+  border-color: #FECACA;
+}
+
+.change-callout strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.cart-cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.btn-checkout-main {
+  width: 100%;
+  padding: 0.92rem;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.btn-checkout-main:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+

@@ -1,0 +1,95 @@
+/* ==========================================================================
+   SISTEMA DE DISEÑO — MONDAY CAJA (INSPIRADO EN SHOPPY + SELLERBOD + SELL EASE)
+   ========================================================================== */
+:root {
+  /* Superficies Light & Crisp */
+  --bg-app: #F7F8FA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F8FAFC;
+  --bg-cart-pastel: #EEF4FF;
+  --bg-mint-hero: linear-gradient(125deg, #86EFAC 0%, #6EE7B7 55%, #7CE0B3 100%);
+  --bg-scanner-dark: #0F172A;
+
+  /* Tipografía */
+  --text-primary: #111827;
+  --text-secondary: #4B5563;
+  --text-muted: #9CA3AF;
+  --text-mint-dark: #064E3B;
+
+  /* Colores de Acento (Sell Ease Blue, Sellerbod Mint & Pill Black, Shoppy Pastels) */
+  --blue-primary: #3B82F6;
+  --blue-hover: #2563EB;
+  --blue-soft: #EEF4FF;
+  --indigo-accent: #4F46E5;
+  --indigo-soft: #EEF2FF;
+
+  --black-pill: #111827;
+  --black-pill-hover: #1F2937;
+
+  --mint-btn: #7CE0B3;
+  --mint-btn-hover: #6EE7B7;
+  --emerald-vivid: #10B981;
+  --emerald-soft: #ECFDF5;
+
+  --orange-accent: #EA580C;
+  --orange-soft: #FFF7ED;
+  --amber-accent: #F59E0B;
+
+  --red-accent: #DC2626;
+  --red-soft: #FEF2F2;
+
+  /* Bordes y Sombras Difuminadas */
+  --border-light: #EAECEF;
+  --border-medium: #E2E8F0;
+  --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.04);
+  --shadow-hover: 0 10px 26px rgba(15, 23, 42, 0.07);
+  --shadow-float: 0 18px 40px rgba(15, 23, 42, 0.14);
+
+  /* Radios Generosos */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-pill: 9999px;
+
+  /* Layout */
+  --sidebar-width: 248px;
+  --topbar-height: 70px;
+  --mobile-nav-height: 68px;
+
+  --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-body: 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: 0.92rem;
+}
+

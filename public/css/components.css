@@ -1,0 +1,185 @@
+/* ==========================================================================
+   BOTONES PILL, BADGES PASTEL Y SUPERFICIES (SHOPPY / SELLERBOD / SELL EASE)
+   ========================================================================== */
+.surface-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.62rem 1.15rem;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 0.86rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.btn-pill:active {
+  transform: scale(0.97);
+}
+
+.btn-blue {
+  background: var(--blue-primary);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.28);
+}
+.btn-blue:hover:not(:disabled) { background: var(--blue-hover); }
+
+.btn-black {
+  background: var(--black-pill);
+  color: #FFFFFF;
+}
+.btn-black:hover:not(:disabled) { background: var(--black-pill-hover); }
+
+.btn-mint {
+  background: var(--mint-btn);
+  color: var(--text-mint-dark);
+  font-weight: 700;
+}
+.btn-mint:hover { background: var(--mint-btn-hover); }
+
+.btn-white {
+  background: var(--bg-surface);
+  border-color: var(--border-medium);
+  color: var(--text-primary);
+}
+.btn-white:hover { background: var(--bg-subtle); border-color: #CBD5E1; }
+
+.btn-soft-red {
+  background: var(--red-soft);
+  color: var(--red-accent);
+}
+.btn-soft-red:hover { background: #FEE2E2; }
+
+/* Badges Pastel Estilo Shoppy */
+.shoppy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.71rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.badge-bestseller {
+  background: var(--orange-soft);
+  color: var(--orange-accent);
+}
+
+.badge-expiring {
+  background: var(--red-soft);
+  color: var(--red-accent);
+}
+
+.badge-category {
+  background: var(--indigo-soft);
+  color: var(--indigo-accent);
+}
+
+.badge-mint {
+  background: var(--emerald-soft);
+  color: #047857;
+}
+
+/* ==========================================================================
+   TIRA HORIZONTAL DE MÉTRICAS DIVIDIDAS ESTILO "SHOPPY" + HERO "SELLERBOD"
+   ========================================================================== */
+.mint-hero-banner {
+  background: var(--bg-mint-hero);
+  border-radius: var(--radius-xl);
+  padding: 1.45rem 1.75rem;
+  color: var(--text-mint-dark);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.15rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.mint-hero-banner::after {
+  content: '';
+  position: absolute;
+  right: -35px;
+  top: -35px;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.24);
+  pointer-events: none;
+}
+
+.mint-hero-text h2 {
+  font-size: 1.38rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+  color: #064E3B;
+}
+
+.mint-hero-text p {
+  font-size: 0.88rem;
+  color: #065F46;
+  max-width: 560px;
+}
+
+.mint-hero-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  z-index: 1;
+}
+
+/* Tira de KPIs Dividida idéntica a Shoppy */
+.shoppy-kpi-strip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  padding: 1.05rem 1.4rem;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.kpi-cell {
+  padding-right: 1rem;
+  border-right: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.kpi-cell:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.kpi-cell-title {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.kpi-cell-val {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+

@@ -1,0 +1,21 @@
+/* ==========================================================================
+   @MEDIA PRINT — IMPRESORA TÉRMICA POS 58MM / 80MM
+   ========================================================================== */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #printable-ticket-box,
+  #printable-ticket-box * {
+    visibility: visible !important;
+  }
+  #printable-ticket-box {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 76mm;
+    padding: 2mm;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
