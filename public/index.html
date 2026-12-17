@@ -24,6 +24,57 @@
   <link rel="stylesheet" href="css/feedback.css" />
   <link rel="stylesheet" href="css/mobile.css" />
   <link rel="stylesheet" href="css/print.css" />
+
+  <!-- Ajustes para fotos reales del API (:4001), autocompletado y estados vacíos -->
+  <style>
+    [hidden] {
+      display: none !important;
+    }
+    .spc-thumb img,
+    .oir-avatar img,
+    .scanner-last-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #FFFFFF;
+      display: block;
+    }
+    .spc-thumb,
+    .oir-avatar {
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .meta-status-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.58rem 0.85rem;
+      border-radius: 12px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      margin-bottom: 0.85rem;
+      line-height: 1.35;
+    }
+    .autocomplete-field-wrap {
+      position: relative;
+    }
+    #form-dict-dropdown.autocomplete-menu {
+      max-height: 250px;
+      overflow-y: auto;
+      z-index: 60;
+    }
+    .pos-empty-catalog {
+      grid-column: 1 / -1;
+      padding: 2.8rem 1.4rem;
+      text-align: center;
+      background: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+      border-radius: 18px;
+    }
+  </style>
 </head>
 <body>
 
@@ -38,7 +89,7 @@
             <div class="brand-icon"><i class="ph-bold ph-lightning"></i></div>
             <div>
               <span class="brand-title">Monday Caja</span>
-              <span class="brand-domain">moday-caja.com.mx</span>
+              <span class="brand-domain">monday-caja.com.mx</span>
             </div>
           </a>
         </div>
@@ -82,7 +133,7 @@
       <div class="sidebar-footer">
         <div style="display:flex; align-items:center; justify-content:space-between;">
           <span>© 2026 Monday Caja</span>
-          <span class="shoppy-badge badge-mint">v3.0 SaaS</span>
+          <span class="shoppy-badge badge-mint">API :4001</span>
         </div>
       </div>
     </aside>
@@ -99,7 +150,7 @@
             <input
               type="text"
               id="global-pos-search"
-              placeholder="Buscar o escanear producto (ej. Cheetos, Coca-Cola, 7501055300075)..."
+              placeholder="Buscar en catálogo o registrar nuevo (ej. Paketaxo, Coca-Cola, 750...)..."
               autocomplete="off"
             />
             <div id="global-search-dropdown" class="autocomplete-menu"></div>
@@ -107,9 +158,9 @@
         </div>
 
         <div class="topbar-right">
-          <div class="server-pill" onclick="App.navigate('backend')" title="Configuración API Node.js / Nginx">
+          <div class="server-pill" onclick="App.navigate('backend')" title="Estado de conexión API Node.js (:4001)">
             <span class="online-dot" id="srv-status-dot"></span>
-            <span class="srv-txt" id="srv-status-label">moday-caja.com.mx • JSON Sync</span>
+            <span class="srv-txt" id="srv-status-label">monday-caja.com.mx • Conectando...</span>
           </div>
 
           <button class="btn-pill btn-white" style="padding:0.45rem 0.85rem; font-size:0.8rem;" onclick="Inventory.openModal(true)">
@@ -132,10 +183,8 @@
       <!-- WORKSPACE DINÁMICO -->
       <main class="workspace">
 
-        <!-- TIRA HORIZONTAL DE MÉTRICAS DIVIDIDAS ESTILO "SHOPPY" (Visible en vistas operativas) -->
-        <div class="shoppy-kpi-strip" id="global-kpi-strip">
-          <!-- Renderizado en vivo -->
-        </div>
+        <!-- TIRA HORIZONTAL DE MÉTRICAS DIVIDIDAS ESTILO "SHOPPY" -->
+        <div class="shoppy-kpi-strip" id="global-kpi-strip"></div>
 
         <!-- ==================================================================
              MÓDULO 1: CAJA RÁPIDA (POS)
@@ -188,7 +237,7 @@
               <div class="order-cart-header">
                 <div class="order-cart-title">
                   <span>Orden Actual</span>
-                  <span class="shoppy-badge badge-category" id="cart-folio-tag">#V-1005</span>
+                  <span class="shoppy-badge badge-category" id="cart-folio-tag">#V-1001</span>
                 </div>
                 <div style="display:flex; gap:0.4rem;">
                   <button class="btn-pill btn-soft-red" style="padding:0.32rem 0.7rem; font-size:0.75rem;" onclick="POS.clearCart()">
@@ -265,21 +314,20 @@
         </section>
 
         <!-- ==================================================================
-             MÓDULO 2: INVENTARIO POR CATEGORÍAS + DICCIONARIO AUTOCOMPLETABLE
+             MÓDULO 2: INVENTARIO POR CATEGORÍAS + METADATA API :4001
              ================================================================== -->
         <section id="view-inventory" class="view-pane">
-          <!-- Hero Banner Verde Menta Pastel estilo Sellerbod -->
           <div class="mint-hero-banner">
             <div class="mint-hero-text">
               <h2>Catálogo e Inventario Inteligente</h2>
-              <p>Cada producto nuevo alimenta automáticamente <strong>diccionario_productos.json</strong> para autocompletar futuros registros por nombre o código de barras.</p>
+              <p>Busca cualquier mercancía por código o nombre: consulta precios de referencia en MXN, foto y proveedor desde tu servicio en el puerto <strong>4001</strong> y lo guarda en <strong>diccionario_productos.json</strong>.</p>
             </div>
             <div class="mint-hero-actions">
               <button class="btn-pill btn-black" onclick="Inventory.openModal(true)">
-                <i class="ph-bold ph-camera"></i> + Nuevo Producto con Escáner
+                <i class="ph-bold ph-camera"></i> + Nuevo con Escáner
               </button>
               <button class="btn-pill btn-white" onclick="Inventory.openModal(false)">
-                <i class="ph-bold ph-plus-circle"></i> Registro Manual
+                <i class="ph-bold ph-magnifying-glass-plus"></i> Buscar / Alta Manual
               </button>
             </div>
           </div>
@@ -349,7 +397,7 @@
 
           <!-- Tabla Resumen de Proveedores con Botones Pill Verde Menta estilo Sellerbod -->
           <div class="sellerbod-table-card">
-            <div style="padding:1.1rem 1.25rem; border-bottom:1px solid var(--border-light); display:flex; justify-content:space-between; align-items:center;">
+            <div style="padding:1.1rem 1.25rem; border-bottom:1px solid var(--border-light); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
               <h3 style="font-size:1.02rem; font-weight:800;">Calendario de Rutas y Valor Estimado de Pedido</h3>
               <span class="shoppy-badge badge-mint" id="sup-total-budget-badge">Inversión sugerida: $0.00</span>
             </div>
@@ -410,7 +458,7 @@
               </div>
 
               <button class="btn-pill btn-blue" style="width:100%; padding:0.9rem; font-size:0.95rem;" onclick="Corte.submitCorte()">
-                <i class="ph-bold ph-check-circle"></i> Cerrar Corte, Guardar en cortes.json e Imprimir
+                <i class="ph-bold ph-check-circle"></i> Cerrar Corte, Guardar en Servidor e Imprimir
               </button>
             </div>
 
@@ -435,13 +483,13 @@
         </section>
 
         <!-- ==================================================================
-             MÓDULO 5: ESTRUCTURAS JSON & BACKEND EC2 RED HAT (moday-caja.com.mx)
+             MÓDULO 5: ESTRUCTURAS JSON & BACKEND EC2 RED HAT (monday-caja.com.mx)
              ================================================================== -->
         <section id="view-backend" class="view-pane">
           <div class="mint-hero-banner">
             <div class="mint-hero-text">
-              <h2>Persistencia JSON &amp; Despliegue AWS EC2 Red Hat 9</h2>
-              <p>Inspecciona y descarga tus archivos JSON reales actualizados por la app, o copia el servidor Node.js + Nginx SSL listo para producción en <strong>moday-caja.com.mx</strong>.</p>
+              <h2>Persistencia JSON &amp; API Node.js (:4001) en Red Hat</h2>
+              <p>Inspecciona y descarga los archivos JSON reales sincronizados desde tu servidor en <strong>monday-caja.com.mx</strong>.</p>
             </div>
             <div class="mint-hero-actions">
               <button class="btn-pill btn-black" onclick="BackendDocs.downloadActiveJson()">
@@ -450,8 +498,8 @@
               <button class="btn-pill btn-white" onclick="BackendDocs.copyActiveContent()">
                 <i class="ph-bold ph-copy"></i> Copiar Contenido
               </button>
-              <button class="btn-pill btn-soft-red" onclick="BackendDocs.resetDemo()">
-                <i class="ph-bold ph-arrow-counter-clockwise"></i> Restaurar Demo
+              <button class="btn-pill btn-mint" onclick="BackendDocs.resetDemo()">
+                <i class="ph-bold ph-arrows-clockwise"></i> Sincronizar Servidor
               </button>
             </div>
           </div>
@@ -459,8 +507,8 @@
           <div class="surface-card" style="padding:1.25rem; margin-bottom:1.2rem;">
             <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:end; margin-bottom:1rem; padding-bottom:1rem; border-bottom:1px solid var(--border-light);">
               <div class="field-group" style="flex:1; min-width:250px;">
-                <label class="field-label">Endpoint API REST Node.js (Conector en vivo con fallback LocalStorage)</label>
-                <input type="text" id="api-endpoint-field" class="field-input" value="https://moday-caja.com.mx/api" />
+                <label class="field-label">Endpoint API REST Node.js (Proxy Nginx -> 127.0.0.1:4001)</label>
+                <input type="text" id="api-endpoint-field" class="field-input" value="/api" />
               </div>
               <button class="btn-pill btn-blue" onclick="BackendDocs.saveEndpoint()">
                 <i class="ph-bold ph-plugs-connected"></i> Conectar API
@@ -474,7 +522,7 @@
               <button class="btn-pill btn-white json-pill-tab" onclick="BackendDocs.selectTab('ventas.json', this)">ventas.json</button>
               <button class="btn-pill btn-white json-pill-tab" onclick="BackendDocs.selectTab('cortes.json', this)">cortes.json</button>
               <button class="btn-pill btn-mint json-pill-tab" onclick="BackendDocs.selectTab('RHEL_GUIDE', this)">
-                <i class="ph-bold ph-terminal-window"></i> Backend Node.js + Nginx SSL + RHEL 9
+                <i class="ph-bold ph-terminal-window"></i> Config Nginx -> Puerto 4001
               </button>
             </div>
 
@@ -518,7 +566,6 @@
 
   <!-- ========================================================================
        MODAL 1: ESCÁNER DE CÁMARA OSCURO INMERSIVO ESTILO "SELL EASE"
-       La lógica vive en js/modules/scanner.js
        ======================================================================== -->
   <div id="modal-camera-scanner" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="scanner-title-heading">
     <div class="modal-card scanner-dark-card">
@@ -529,7 +576,7 @@
       <div class="modal-content">
         <div class="sellease-scanner-hero">
           <h4 id="scanner-title-heading">Escanea el Código de Barras</h4>
-          <p id="scanner-status-subtitle">Apunta la cámara al código EAN-13 / UPC del artículo para lectura instantánea.</p>
+          <p id="scanner-status-subtitle">Apunta la cámara al código EAN-13 / EAN-8 / UPC del artículo para lectura instantánea.</p>
         </div>
 
         <div class="scanner-frame-wrap">
@@ -566,42 +613,30 @@
 
         <div class="scanner-last" id="scanner-last-scan" hidden></div>
 
-        <!-- Entrada manual / pistola láser USB-Bluetooth + modo demostración -->
+        <!-- Entrada manual o pistola láser USB / Bluetooth -->
         <div class="scanner-result-card">
-          <div style="display:flex; gap:0.45rem; margin-bottom:0.7rem;">
+          <div style="display:flex; gap:0.45rem;">
             <input
               type="text"
               id="scanner-manual-code"
               class="field-input"
               style="background:#0F172A; border-color:#334155; color:#FFF; font-family:var(--font-mono);"
-              placeholder="O ingresa código EAN manual..."
+              placeholder="O escribe / dispara código EAN (ej. 750...)..."
               inputmode="numeric"
               autocomplete="off"
-              onkeydown="if(event.key==='Enter'){CameraScanner.triggerCode(this.value);}"
+              onkeydown="if(event.key==='Enter'){event.preventDefault(); CameraScanner.triggerCode(this.value);}"
             />
             <button class="btn-pill btn-blue" onclick="CameraScanner.triggerCode(document.getElementById('scanner-manual-code').value)">
-              Usar
+              Buscar
             </button>
           </div>
-
-          <details class="scanner-demo">
-            <summary>Modo demostración (sin cámara física)</summary>
-            <div class="sim-chips-grid">
-              <button class="sim-chip" onclick="CameraScanner.triggerCode('7501011115613')">🧀 Cheetos (7501011115613)</button>
-              <button class="sim-chip" onclick="CameraScanner.triggerCode('7501055300075')">🥤 Coca-Cola (7501055300075)</button>
-              <button class="sim-chip" onclick="CameraScanner.triggerCode('7501055900039')">🥛 Leche Alpura (7501055900039)</button>
-              <button class="sim-chip" onclick="CameraScanner.triggerCode('7501000111459')">🍞 Pan Bimbo (7501000111459)</button>
-              <button class="sim-chip" onclick="CameraScanner.triggerCode('7501011131064')">🔺 Doritos (7501011131064)</button>
-              <button class="sim-chip" style="border-color:#6EE7B7; color:#A7F3D0;" onclick="CameraScanner.triggerCode('7501000111206')">✨ Nuevo: Gansito</button>
-            </div>
-          </details>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ========================================================================
-       MODAL 2: ALTA / EDICIÓN DE PRODUCTO (ADAPTADO A MÓVIL + DICCIONARIO)
+       MODAL 2: ALTA / EDICIÓN DE PRODUCTO (CONECTADO A METADATA API :4001)
        ======================================================================== -->
   <div id="modal-product-form" class="modal-overlay">
     <div class="modal-card">
@@ -613,6 +648,9 @@
         <div class="modal-content">
           <input type="hidden" id="f-prod-id" />
 
+          <!-- Estado en vivo de consulta a /api/metadata -->
+          <div id="f-meta-status" class="meta-status-banner" hidden></div>
+
           <div class="field-group">
             <label class="field-label">Código de Barras (EAN / UPC)</label>
             <div style="display:flex; gap:0.5rem;">
@@ -620,7 +658,8 @@
                 type="text"
                 id="f-prod-code"
                 class="field-input"
-                placeholder="Escanea con cámara o escribe código..."
+                placeholder="Escanea con cámara o escribe código 750..."
+                inputmode="numeric"
                 required
                 oninput="Inventory.onBarcodeInput(this.value)"
               />
@@ -630,13 +669,13 @@
             </div>
           </div>
 
-          <div class="field-group">
-            <label class="field-label">Nombre del Producto (Autocompleta desde Diccionario)</label>
+          <div class="field-group autocomplete-field-wrap">
+            <label class="field-label">Nombre del Producto (Autocompleta Nombre, Foto y Precio MXN)</label>
             <input
               type="text"
               id="f-prod-name"
               class="field-input"
-              placeholder="Escribe las primeras letras (ej. Takis, Gansito, Sprite)..."
+              placeholder="Escribe ej. Paketaxo, Coca 600, Gansito, Alpura..."
               autocomplete="off"
               required
               oninput="Inventory.onNameInput(this.value)"
@@ -664,29 +703,39 @@
           <div class="form-2col">
             <div class="field-group">
               <label class="field-label">Precio Venta ($ MXN)</label>
-              <input type="number" id="f-prod-price" class="field-input" step="0.5" min="0.5" required />
+              <input type="number" id="f-prod-price" class="field-input" step="0.5" min="0.5" placeholder="0.00" required />
             </div>
             <div class="field-group">
               <label class="field-label">Costo Compra ($ MXN)</label>
-              <input type="number" id="f-prod-cost" class="field-input" step="0.5" min="0" required />
+              <input type="number" id="f-prod-cost" class="field-input" step="0.01" min="0" placeholder="0.00" required />
             </div>
           </div>
 
           <div class="form-2col">
             <div class="field-group">
               <label class="field-label">Existencia Actual (Stock)</label>
-              <input type="number" id="f-prod-stock" class="field-input" min="0" value="18" required />
+              <input type="number" id="f-prod-stock" class="field-input" min="0" value="12" required />
             </div>
             <div class="field-group">
               <label class="field-label">Stock Mínimo Alerta</label>
-              <input type="number" id="f-prod-minstock" class="field-input" min="1" value="6" required />
+              <input type="number" id="f-prod-minstock" class="field-input" min="1" value="5" required />
             </div>
           </div>
 
           <div class="form-2col">
             <div class="field-group">
-              <label class="field-label">Emoji o URL de Imagen</label>
-              <input type="text" id="f-prod-img" class="field-input" value="📦" placeholder="🧀 o https://..." />
+              <label class="field-label">Imagen URL o Emoji</label>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <div id="f-prod-img-preview"></div>
+                <input
+                  type="text"
+                  id="f-prod-img"
+                  class="field-input"
+                  value="📦"
+                  placeholder="https://... o 📦"
+                  oninput="Inventory.updateImagePreview(this.value)"
+                />
+              </div>
             </div>
             <div class="field-group">
               <label class="field-label">Fecha Caducidad (Opcional)</label>
@@ -711,7 +760,7 @@
         </div>
         <div class="modal-foot">
           <button type="button" class="btn-pill btn-white" onclick="Inventory.closeModal()">Cancelar</button>
-          <button type="submit" class="btn-pill btn-blue"><i class="ph-bold ph-floppy-disk"></i> Guardar en Catálogo &amp; Diccionario</button>
+          <button type="submit" class="btn-pill btn-blue"><i class="ph-bold ph-floppy-disk"></i> Guardar en Servidor</button>
         </div>
       </form>
     </div>
@@ -815,7 +864,7 @@
   <!-- CONTENEDOR DE NOTIFICACIONES TOAST -->
   <div id="toast-stack" class="toast-stack"></div>
 
-  <!-- JavaScript: scripts clásicos en orden de dependencia (funciona con inline onclick) -->
+  <!-- JavaScript en orden de dependencia -->
   <script src="js/core/seed.js"></script>
   <script src="js/core/storage.js"></script>
   <script src="js/core/store.js"></script>

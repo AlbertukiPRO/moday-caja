@@ -41,7 +41,7 @@ const Suppliers = {
 
     const reports = Store.proveedores.map(sup => {
       const sched = this.computeVisitSchedule(sup.diasVisita);
-      const prods = Store.productos.filter(p => p.proveedorId === sup.id).map(p => {
+      const prods = Store.productos.filter(p => p.proveedorId === sup.id || p.proveedorNombre === sup.nombre).map(p => {
         const soldQty = soldMap[p.id] || 0;
         const avgDaily = soldQty / windowDays;
         const targetStock = Math.max(p.stockMin || 6, Math.ceil(avgDaily * sched.coverageDays) + 4);
@@ -76,17 +76,18 @@ const Suppliers = {
     const winDays = parseInt(document.getElementById('sup-window-select')?.value || '7', 10);
     const { reports, globalItemsToBuy, globalBudget } = this.buildPredictions(winDays);
 
-    document.getElementById('sidebar-restock-badge').textContent = globalItemsToBuy;
-    document.getElementById('sup-total-budget-badge').textContent = `Inversión sugerida: ${UI.money(globalBudget)}`;
+    const badge = document.getElementById('sidebar-restock-badge');
+    if (badge) badge.textContent = globalItemsToBuy;
+    const budgetEl = document.getElementById('sup-total-budget-badge');
+    if (budgetEl) budgetEl.textContent = `Inversión sugerida: ${UI.money(globalBudget)}`;
 
     const sorted = [...reports].sort((a, b) => b.itemsToBuyCount - a.itemsToBuyCount || a.sched.minDiff - b.sched.minDiff);
 
-    // Tabla limpia estilo Sellerbod con botones pill verde menta
     document.getElementById('suppliers-overview-tbody').innerHTML = sorted.map(r => `
       <tr class="tabular-nums">
         <td>
           <div style="font-weight:800; color:var(--text-primary);">${r.sup.nombre}</div>
-          <div style="font-size:0.74rem; color:var(--text-muted);">${r.sup.contacto}</div>
+          <div style="font-size:0.74rem; color:var(--text-muted);">${r.sup.contacto || 'Sin contacto'}</div>
         </td>
         <td><span class="shoppy-badge badge-category">${r.sched.daysText}</span></td>
         <td>
@@ -115,51 +116,58 @@ const Suppliers = {
       </tr>
     `).join('');
 
-    // Tarjetas detalladas por proveedor y producto
-    document.getElementById('suppliers-detailed-cards').innerHTML = sorted.map(r => `
-      <div class="sellerbod-table-card" style="margin-bottom:0;">
-        <div style="padding:1rem 1.25rem; border-bottom:1px solid var(--border-light); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
-          <div>
-            <strong style="font-size:0.98rem;">${r.sup.nombre}</strong>
-            <span style="font-size:0.78rem; color:var(--text-muted); margin-left:0.5rem;">(${r.sched.nextText} • Ventana ${winDays} días)</span>
+    const cardsWithProds = sorted.filter(r => r.prods.length > 0);
+    document.getElementById('suppliers-detailed-cards').innerHTML = cardsWithProds.length === 0
+      ? `<div class="surface-card" style="padding:1.8rem; text-align:center; color:var(--text-muted); font-size:0.86rem;">Agrega productos al inventario para ver aquí el desglose de compra sugerida por proveedor.</div>`
+      : cardsWithProds.map(r => `
+        <div class="sellerbod-table-card" style="margin-bottom:0;">
+          <div style="padding:1rem 1.25rem; border-bottom:1px solid var(--border-light); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <div>
+              <strong style="font-size:0.98rem;">${r.sup.nombre}</strong>
+              <span style="font-size:0.78rem; color:var(--text-muted); margin-left:0.5rem;">(${r.sched.nextText} • Ventana ${winDays} días)</span>
+            </div>
+            ${r.itemsToBuyCount > 0 ? `
+              <button class="btn-pill btn-black" style="padding:0.4rem 0.9rem; font-size:0.78rem;" onclick="Suppliers.printOrder('${r.sup.id}')">
+                <i class="ph-bold ph-receipt"></i> Imprimir Orden de Compra (${UI.money(r.estOrderTotal)})
+              </button>` : ''}
           </div>
-          ${r.itemsToBuyCount > 0 ? `
-            <button class="btn-pill btn-black" style="padding:0.4rem 0.9rem; font-size:0.78rem;" onclick="Suppliers.printOrder('${r.sup.id}')">
-              <i class="ph-bold ph-receipt"></i> Imprimir Orden de Compra (${UI.money(r.estOrderTotal)})
-            </button>` : ''}
-        </div>
-        <div style="overflow-x:auto;">
-          <table class="sellerbod-table tabular-nums">
-            <thead>
-              <tr>
-                <th>Artículo</th>
-                <th>Stock Actual</th>
-                <th>Vendidos (${winDays}d)</th>
-                <th>Velocidad Diaria</th>
-                <th>Cantidad Sugerida Compra</th>
-                <th>Subtotal Costo</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${r.prods.map(p => `
+          <div style="overflow-x:auto;">
+            <table class="sellerbod-table tabular-nums">
+              <thead>
                 <tr>
-                  <td style="font-weight:700;">${p.imagen} ${p.nombre}</td>
-                  <td style="font-weight:700; color:${p.stock <= (p.stockMin || 6) ? 'var(--red-accent)' : 'inherit'}">${p.stock} uds</td>
-                  <td>${p.soldQty} uds</td>
-                  <td>${p.avgDaily.toFixed(2)} / día</td>
-                  <td>
-                    ${p.suggestedQty > 0
-                      ? `<span class="shoppy-badge badge-bestseller">Comprar ${p.suggestedQty} uds</span>`
-                      : `<span class="shoppy-badge badge-mint">Stock Suficiente</span>`}
-                  </td>
-                  <td style="font-weight:700;">${p.suggestedQty > 0 ? UI.money(p.estCost) : '—'}</td>
+                  <th>Artículo</th>
+                  <th>Stock Actual</th>
+                  <th>Vendidos (${winDays}d)</th>
+                  <th>Velocidad Diaria</th>
+                  <th>Cantidad Sugerida Compra</th>
+                  <th>Subtotal Costo</th>
                 </tr>
-              `).join('')}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                ${r.prods.map(p => `
+                  <tr>
+                    <td>
+                      <div style="display:flex; align-items:center; gap:0.6rem; font-weight:700;">
+                        ${Inventory.renderThumbMini(p.imagen)}
+                        <span>${p.nombre}</span>
+                      </div>
+                    </td>
+                    <td style="font-weight:700; color:${p.stock <= (p.stockMin || 6) ? 'var(--red-accent)' : 'inherit'}">${p.stock} uds</td>
+                    <td>${p.soldQty} uds</td>
+                    <td>${p.avgDaily.toFixed(2)} / día</td>
+                    <td>
+                      ${p.suggestedQty > 0
+                        ? `<span class="shoppy-badge badge-bestseller">Comprar ${p.suggestedQty} uds</span>`
+                        : `<span class="shoppy-badge badge-mint">Stock Suficiente</span>`}
+                    </td>
+                    <td style="font-weight:700;">${p.suggestedQty > 0 ? UI.money(p.estCost) : '—'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
-    `).join('');
+      `).join('');
   },
 
   async receiveStock(supId) {
@@ -184,7 +192,7 @@ const Suppliers = {
     POS.renderCatalog();
     Inventory.render();
     App.renderKpiStrip();
-    UI.toast(`Mercancía recibida de ${rep.sup.nombre} (+${addedTotal} uds sumadas al catálogo)`);
+    UI.toast(`Mercancía recibida de ${rep.sup.nombre} (+${addedTotal} uds sincronizadas)`);
   },
 
   printOrder(supId) {
@@ -205,10 +213,11 @@ const Suppliers = {
     const nombre = document.getElementById('s-form-name').value.trim();
     const contacto = document.getElementById('s-form-contact').value.trim();
     const diasVisita = Array.from(document.querySelectorAll('input[name="s-day-chk"]:checked')).map(c => parseInt(c.value, 10));
-    Store.proveedores.push({ id: 'sup-' + Date.now(), nombre, contacto, diasVisita });
-    await StorageAPI.sync('proveedores', 'PUT_ALL', Store.proveedores);
+    const nuevo = { id: 'sup-' + Date.now(), nombre, contacto, diasVisita };
+    await StorageAPI.sync('proveedores', 'POST', nuevo);
+    Store.proveedores = await StorageAPI.sync('proveedores', 'GET');
     document.getElementById('modal-supplier-form').classList.remove('open');
     this.render();
-    UI.toast(`Proveedor ${nombre} guardado en provedores.json`);
+    UI.toast(`Proveedor ${nombre} guardado en servidor`);
   }
 };

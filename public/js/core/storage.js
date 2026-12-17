@@ -1,65 +1,143 @@
 /* ========================================================================
-   CAPA DE PERSISTENCIA JSON & CONECTOR API REST (`StorageAPI`)
+   CAPA DE COMUNICACIÓN API REST NODE.JS (PUERTO 4001 VÍA NGINX /api)
    ======================================================================== */
 const StorageAPI = {
-  baseUrl: localStorage.getItem('monday_api_endpoint') || '/api',
+  baseUrl: (function resolveInitialBaseUrl() {
+    const saved = localStorage.getItem('monday_api_endpoint');
+    // Migrar automáticamente si tenía guardado el dominio viejo con typo "moday-caja"
+    if (!saved || saved.includes('moday-caja.com.mx')) {
+      localStorage.setItem('monday_api_endpoint', '/api');
+      return '/api';
+    }
+    return saved.replace(/\/+$/, '');
+  })(),
+
+  online: false,
+
   keys: {
-    productos: 'monday_v3_catalogo_products.json',
-    diccionario: 'monday_v3_diccionario_productos.json',
-    proveedores: 'monday_v3_provedores.json',
-    ventas: 'monday_v3_ventas.json',
-    cortes: 'monday_v3_cortes.json'
+    productos: 'monday_cache_catalogo_products.json',
+    diccionario: 'monday_cache_diccionario_productos.json',
+    proveedores: 'monday_cache_provedores.json',
+    ventas: 'monday_cache_ventas.json',
+    cortes: 'monday_cache_cortes.json'
   },
 
-  initSeeds() {
-    if (!localStorage.getItem(this.keys.productos)) {
-      localStorage.setItem(this.keys.productos, JSON.stringify(SEED_DB.catalogo_products));
+  setServerIndicator(isOnline, detail = '') {
+    this.online = isOnline;
+    const dot = document.getElementById('srv-status-dot');
+    const lbl = document.getElementById('srv-status-label');
+    if (dot) {
+      dot.style.background = isOnline ? '#10B981' : '#EF4444';
+      dot.style.boxShadow = isOnline
+        ? '0 0 0 4px rgba(16, 185, 129, 0.18)'
+        : '0 0 0 4px rgba(239, 68, 68, 0.18)';
     }
-    if (!localStorage.getItem(this.keys.diccionario)) {
-      localStorage.setItem(this.keys.diccionario, JSON.stringify(SEED_DB.diccionario_productos));
+    if (lbl) {
+      lbl.textContent = isOnline
+        ? `monday-caja.com.mx • ${detail || 'API Conectada'}`
+        : `monday-caja.com.mx • Sin conexión API`;
     }
-    if (!localStorage.getItem(this.keys.proveedores)) {
-      localStorage.setItem(this.keys.proveedores, JSON.stringify(SEED_DB.provedores));
-    }
-    if (!localStorage.getItem(this.keys.ventas)) {
-      localStorage.setItem(this.keys.ventas, JSON.stringify(SEED_DB.ventas));
-    }
-    if (!localStorage.getItem(this.keys.cortes)) {
-      localStorage.setItem(this.keys.cortes, JSON.stringify(SEED_DB.cortes));
+  },
+
+  async checkHealth() {
+    try {
+      const res = await fetch(`${this.baseUrl}/health`, { signal: AbortSignal.timeout(3000) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const info = await res.json();
+      this.setServerIndicator(true, `API :${info.port || 4001} Online`);
+      return info;
+    } catch (err) {
+      this.setServerIndicator(false);
+      return null;
     }
   },
 
   async sync(resource, method = 'GET', data = null) {
-    const lsKey = this.keys[resource];
-    // Intento silencioso hacia el backend Node.js cuando esté activo en EC2
-    try {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 1100);
-      const opts = { method: method === 'PUT_ALL' ? 'PUT' : method, headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal };
-      if (data) opts.body = JSON.stringify(data);
-      const res = await fetch(`${this.baseUrl}/${resource}`, opts);
-      clearTimeout(t);
-      if (res.ok) {
-        const json = await res.json();
-        document.getElementById('srv-status-label').textContent = 'moday-caja.com.mx • Node API Online';
-        if (method === 'GET' && Array.isArray(json)) localStorage.setItem(lsKey, JSON.stringify(json));
-        return json;
-      }
-    } catch (e) {
-      document.getElementById('srv-status-label').textContent = 'moday-caja.com.mx • JSON Local';
-    }
+    const cacheKey = this.keys[resource];
+    const httpMethod = method === 'PUT_ALL' ? 'PUT' : method;
 
-    const current = JSON.parse(localStorage.getItem(lsKey) || '[]');
-    if (method === 'GET') return current;
-    if (method === 'PUT_ALL' && Array.isArray(data)) {
-      localStorage.setItem(lsKey, JSON.stringify(data));
-      return data;
+    try {
+      const opts = {
+        method: httpMethod,
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(5000)
+      };
+      if (data !== null) opts.body = JSON.stringify(data);
+
+      const res = await fetch(`${this.baseUrl}/${resource}`, opts);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const json = await res.json();
+      this.setServerIndicator(true, 'API :4001 Online');
+
+      if (httpMethod === 'GET' && Array.isArray(json) && cacheKey) {
+        localStorage.setItem(cacheKey, JSON.stringify(json));
+      } else if (httpMethod === 'PUT' && Array.isArray(data) && cacheKey) {
+        localStorage.setItem(cacheKey, JSON.stringify(data));
+      }
+      return json;
+    } catch (err) {
+      console.warn(`[StorageAPI] Error en ${httpMethod} /${resource}:`, err.message);
+      this.setServerIndicator(false);
+
+      // Respaldo de solo emergencia en caché del navegador si se cae el internet
+      const cached = JSON.parse(localStorage.getItem(cacheKey) || '[]');
+      if (httpMethod === 'GET') return cached;
+      if (method === 'PUT_ALL' && Array.isArray(data)) {
+        localStorage.setItem(cacheKey, JSON.stringify(data));
+        return data;
+      }
+      if (httpMethod === 'POST' && data) {
+        cached.push(data);
+        localStorage.setItem(cacheKey, JSON.stringify(cached));
+        return data;
+      }
+      return cached;
     }
-    if (method === 'POST' && data) {
-      current.push(data);
-      localStorage.setItem(lsKey, JSON.stringify(current));
-      return data;
+  },
+
+  async deleteProduct(idOrCode) {
+    const res = await fetch(`${this.baseUrl}/productos/${encodeURIComponent(idOrCode)}`, {
+      method: 'DELETE',
+      signal: AbortSignal.timeout(4000)
+    });
+    if (!res.ok) throw new Error('No se pudo eliminar en el servidor');
+    const updated = await res.json();
+    localStorage.setItem(this.keys.productos, JSON.stringify(updated));
+    return updated;
+  },
+
+  /** Consulta código de barras en RAM del servidor -> Precios MXN -> Open Food Facts */
+  async lookupBarcode(codigo) {
+    const clean = String(codigo || '').trim();
+    if (clean.length < 6) return null;
+    try {
+      const res = await fetch(`${this.baseUrl}/metadata/barcode/${encodeURIComponent(clean)}`, {
+        signal: AbortSignal.timeout(6500)
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.ok ? { ...data.item, source: data.source } : null;
+    } catch (err) {
+      console.warn('[lookupBarcode] Falló:', err.message);
+      return null;
     }
-    return current;
+  },
+
+  /** Autocompletado inteligente por nombre ("pake taxo" -> "Paketaxo" con precio MXN) */
+  async suggestMetadata(query) {
+    const q = String(query || '').trim();
+    if (q.length < 2) return [];
+    try {
+      const res = await fetch(`${this.baseUrl}/metadata/suggest?q=${encodeURIComponent(q)}`, {
+        signal: AbortSignal.timeout(6500)
+      });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return data.ok && Array.isArray(data.results) ? data.results : [];
+    } catch (err) {
+      console.warn('[suggestMetadata] Falló:', err.message);
+      return [];
+    }
   }
 };

@@ -3,15 +3,17 @@
    ======================================================================== */
 const App = {
   async init() {
-    StorageAPI.initSeeds();
-    Store.productos = await StorageAPI.sync('productos', 'GET');
-    Store.diccionario = await StorageAPI.sync('diccionario', 'GET');
-    Store.proveedores = await StorageAPI.sync('proveedores', 'GET');
-    Store.ventas = await StorageAPI.sync('ventas', 'GET');
-    Store.cortes = await StorageAPI.sync('cortes', 'GET');
+    await StorageAPI.checkHealth();
+    await this.reloadFromServer();
 
     document.querySelectorAll('[data-nav]').forEach(btn => {
       btn.addEventListener('click', () => this.navigate(btn.getAttribute('data-nav')));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#f-prod-name') && !e.target.closest('#form-dict-dropdown')) {
+        document.getElementById('form-dict-dropdown')?.classList.remove('open');
+      }
     });
 
     this.setupGlobalSearch();
@@ -21,6 +23,21 @@ const App = {
     Suppliers.render();
     Corte.render();
     BackendDocs.init();
+  },
+
+  async reloadFromServer() {
+    const [productos, diccionario, proveedores, ventas, cortes] = await Promise.all([
+      StorageAPI.sync('productos', 'GET'),
+      StorageAPI.sync('diccionario', 'GET'),
+      StorageAPI.sync('proveedores', 'GET'),
+      StorageAPI.sync('ventas', 'GET'),
+      StorageAPI.sync('cortes', 'GET')
+    ]);
+    Store.productos = Array.isArray(productos) ? productos : [];
+    Store.diccionario = Array.isArray(diccionario) ? diccionario : [];
+    Store.proveedores = Array.isArray(proveedores) ? proveedores : [];
+    Store.ventas = Array.isArray(ventas) ? ventas : [];
+    Store.cortes = Array.isArray(cortes) ? cortes : [];
   },
 
   navigate(view) {
@@ -43,8 +60,9 @@ const App = {
 
   renderKpiStrip() {
     const strip = document.getElementById('global-kpi-strip');
+    if (!strip) return;
     const openSales = Store.ventas.filter(v => !v.enCorte);
-    const shiftTotal = openSales.reduce((s, v) => s + v.total, 0);
+    const shiftTotal = openSales.reduce((s, v) => s + (Number(v.total) || 0), 0);
     const avgTicket = openSales.length ? (shiftTotal / openSales.length) : 0;
     const lowStockCount = Store.productos.filter(p => p.stock <= (p.stockMin || 6)).length;
     const expiringCount = Store.productos.filter(p => (p.etiquetas || []).includes('Caduca Pronto')).length;
@@ -80,32 +98,39 @@ const App = {
   setupGlobalSearch() {
     const input = document.getElementById('global-pos-search');
     const menu = document.getElementById('global-search-dropdown');
+    if (!input || !menu) return;
 
     input.addEventListener('input', () => {
-      const q = input.value.trim().toLowerCase();
+      const raw = input.value.trim();
+      const q = raw.toLowerCase();
       if (!q) {
         menu.classList.remove('open');
         return;
       }
+
       const matches = Store.productos.filter(p =>
         p.nombre.toLowerCase().includes(q) || p.codigo.toLowerCase().includes(q)
-      );
+      ).slice(0, 10);
+
+      const safeRaw = raw.replace(/'/g, "\\'");
       if (!matches.length) {
         menu.innerHTML = `
-          <div class="ac-option" onclick="Inventory.openModal(false, '${input.value.trim()}'); document.getElementById('global-search-dropdown').classList.remove('open');">
-            <span style="font-size:0.84rem; color:var(--text-secondary);">No existe en catálogo. <strong>+ Registrar "${input.value.trim()}"</strong></span>
+          <div class="ac-option" onclick="Inventory.openModal(false, '${safeRaw}'); document.getElementById('global-search-dropdown').classList.remove('open');">
+            <span style="font-size:0.84rem; color:var(--text-secondary);">
+              No está en tu catálogo. <strong style="color:var(--blue-primary);">+ Buscar "${raw}" en API y registrar</strong>
+            </span>
           </div>`;
       } else {
         menu.innerHTML = matches.map(p => `
           <div class="ac-option" onclick="POS.changeItemQty('${p.id}', 1); document.getElementById('global-pos-search').value=''; document.getElementById('global-search-dropdown').classList.remove('open');">
-            <div style="display:flex; align-items:center; gap:0.65rem;">
-              <span style="font-size:1.3rem;">${p.imagen}</span>
-              <div>
-                <div style="font-weight:700; font-size:0.86rem;">${p.nombre}</div>
+            <div style="display:flex; align-items:center; gap:0.65rem; min-width:0;">
+              ${Inventory.renderThumbMini(p.imagen)}
+              <div style="min-width:0;">
+                <div style="font-weight:700; font-size:0.86rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.nombre}</div>
                 <div style="font-size:0.72rem; color:var(--text-muted);">${p.codigo} • Stock: ${p.stock}</div>
               </div>
             </div>
-            <strong style="color:var(--blue-primary); font-size:0.88rem;">+ ${UI.money(p.precio)}</strong>
+            <strong style="color:var(--blue-primary); font-size:0.88rem; flex-shrink:0;">+ ${UI.money(p.precio)}</strong>
           </div>
         `).join('');
       }
@@ -124,8 +149,10 @@ const App = {
           input.value = '';
           menu.classList.remove('open');
         } else {
-          UI.toast(`Código ${q} no registrado. Abriendo formulario...`);
+          UI.toast(`Buscando "${q}" en API de productos...`);
           Inventory.openModal(false, q);
+          input.value = '';
+          menu.classList.remove('open');
         }
       }
     });

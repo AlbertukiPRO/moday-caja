@@ -6,7 +6,7 @@ const ThermalPrinter = {
     document.getElementById('printable-ticket-box').innerHTML = `
       <div class="t-center">
         <div style="font-size:15px; font-weight:700;">MONDAY CAJA POS</div>
-        <div>moday-caja.com.mx</div>
+        <div>monday-caja.com.mx</div>
         <div>${new Date(v.fecha).toLocaleString('es-MX')}</div>
         <div style="font-weight:700; margin-top:3px;">TICKET: ${v.folio}</div>
       </div>

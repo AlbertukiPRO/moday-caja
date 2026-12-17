@@ -23,6 +23,7 @@ const UI = {
 
   toast(text) {
     const stack = document.getElementById('toast-stack');
+    if (!stack) return;
     const el = document.createElement('div');
     el.className = 'toast-pill';
     el.innerHTML = `<i class="ph-fill ph-check-circle" style="color:#6EE7B7; font-size:1.15rem;"></i> <span>${text}</span>`;
@@ -31,11 +32,12 @@ const UI = {
   },
 
   thumb(img) {
-    if (!img) return '📦';
-    if (img.startsWith('http://') || img.startsWith('https://')) {
-      return `<img src="${img}" alt="prod" onerror="this.parentElement.textContent='📦'" />`;
+    const val = String(img || '').trim();
+    if (!val) return '📦';
+    if (val.startsWith('http://') || val.startsWith('https://') || val.startsWith('data:image')) {
+      return `<img src="${val}" alt="prod" loading="lazy" onerror="this.parentElement.textContent='📦'" />`;
     }
-    return img;
+    return val;
   },
 
   badgeHtml(tag) {

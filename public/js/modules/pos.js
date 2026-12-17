@@ -197,8 +197,9 @@ const POS = {
     }).join('');
   },
 
-  renderCatalog() {
-    const q = (document.getElementById('pos-filter-input')?.value || '').trim().toLowerCase();
+renderCatalog() {
+    const rawQ = (document.getElementById('pos-filter-input')?.value || '').trim();
+    const q = rawQ.toLowerCase();
     const filtered = Store.productos.filter(p => {
       const matchCat = Store.posCategory === 'Todas' || p.categoria === Store.posCategory;
       const matchQ = !q || p.nombre.toLowerCase().includes(q) || p.codigo.toLowerCase().includes(q) || (p.proveedorNombre || '').toLowerCase().includes(q);
@@ -209,6 +210,30 @@ const POS = {
     const container = document.getElementById('pos-catalog-container');
     container.className = Store.posViewMode === 'grid' ? 'products-grid-view' : 'products-list-view';
 
+    if (!filtered.length) {
+      const safeQ = rawQ.replace(/'/g, "\\'");
+      container.innerHTML = `
+        <div class="pos-empty-catalog">
+          <div style="font-size:2.1rem; margin-bottom:0.45rem;">🛒</div>
+          <div style="font-weight:800; font-size:0.98rem; color:var(--text-primary); margin-bottom:0.3rem;">
+            ${rawQ ? `No tienes "${rawQ}" en tu catálogo todavía` : 'Aún no hay productos registrados en esta categoría'}
+          </div>
+          <div style="font-size:0.82rem; color:var(--text-secondary); max-width:420px; margin:0 auto 1rem;">
+            Escanea su código de barras o búscalo en el API para autocompletar foto, categoría y precio sugerido en MXN.
+          </div>
+          <div style="display:inline-flex; gap:0.55rem; flex-wrap:wrap; justify-content:center;">
+            <button class="btn-pill btn-black" onclick="Inventory.openModal(true)">
+              <i class="ph-bold ph-camera"></i> Escanear Mercancía
+            </button>
+            <button class="btn-pill btn-blue" onclick="Inventory.openModal(false, '${safeQ}')">
+              <i class="ph-bold ph-magnifying-glass-plus"></i> ${rawQ ? `Buscar "${rawQ}" en API` : 'Registrar con API'}
+            </button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     container.innerHTML = filtered.map(p => {
       const qtyInCart = this.getCartQty(p.id);
       return `
@@ -217,7 +242,7 @@ const POS = {
             <div class="spc-thumb">${UI.thumb(p.imagen)}</div>
             <div class="spc-info">
               <div class="spc-title">${p.nombre}</div>
-              <div class="spc-sub">${p.codigo} • ${p.proveedorNombre}</div>
+              <div class="spc-sub">${p.codigo} • ${p.proveedorNombre || 'General'}</div>
               <div class="spc-badges">
                 <span class="shoppy-badge badge-category">${p.categoria}</span>
                 ${(p.etiquetas || []).map(t => UI.badgeHtml(t)).join('')}
