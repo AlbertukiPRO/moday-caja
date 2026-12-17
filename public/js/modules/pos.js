@@ -197,7 +197,7 @@ const POS = {
     }).join('');
   },
 
-renderCatalog() {
+  renderCatalog() {
     const rawQ = (document.getElementById('pos-filter-input')?.value || '').trim();
     const q = rawQ.toLowerCase();
     const filtered = Store.productos.filter(p => {
@@ -291,6 +291,10 @@ renderCatalog() {
           <div style="font-size:0.76rem; margin-top:2px;">Pulsa el botón azul <strong>+</strong> o escanea un código de barras.</div>
         </div>`;
       this.updateChangeDisplay();
+      if (typeof RemoteLink !== 'undefined' && !RemoteLink.remoteScannerMode) {
+        const lastItem = Store.cart[Store.cart.length - 1];
+        RemoteLink.syncCartToPhone(totalUnits, totalMoney, lastItem ? `${lastItem.nombre} x${lastItem.cantidad}` : '');
+      }
       return;
     }
 
@@ -362,5 +366,21 @@ renderCatalog() {
     Suppliers.refreshBadge();
     ThermalPrinter.printSale(venta);
     UI.toast(`Venta ${venta.folio} cobrada y guardada en ventas.json`);
-  }
+  },
+
+  handleRemoteScan(code) {
+    const clean = String(code || '').trim();
+    if (!clean) return;
+    const found = Store.productos.find(p => String(p.codigo).trim() === clean);
+    if (!found) {
+      UI.toast(`Escaneo remoto (${clean}) no está en el catálogo`);
+      return;
+    }
+    const before = this.getCartQty(found.id);
+    this.changeItemQty(found.id, 1);
+    const after = this.getCartQty(found.id);
+    if (after > before) {
+      UI.toast(`Tel → Caja: ${found.nombre} (x${after})`);
+    }
+  },
 };

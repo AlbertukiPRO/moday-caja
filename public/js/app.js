@@ -23,6 +23,7 @@ const App = {
     Suppliers.render();
     Corte.render();
     BackendDocs.init();
+    if (typeof RemoteLink !== 'undefined') RemoteLink.connect();
   },
 
   async reloadFromServer() {

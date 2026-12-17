@@ -49,8 +49,7 @@ const CameraScanner = {
     }[c]));
   },
 
-  /* ---------- Ciclo de vida ---------- */
-  async open(mode = 'sale') {
+async open(mode = 'sale') {
     this.mode = mode;
     this.deviceId = null;
     this.sessionCount = 0;
@@ -58,22 +57,39 @@ const CameraScanner = {
     this.lastCodeAt = 0;
     this.continuous = mode === 'sale' && localStorage.getItem(this.PREF_CONTINUOUS_KEY) !== '0';
 
-    this.el('scanner-manual-code').value = '';
+    const manualEl = this.el('scanner-manual-code');
+    if (manualEl) manualEl.value = '';
+
     this.el('scanner-title-heading').textContent =
-      mode === 'sale' ? 'Escanear Producto para Venta' : 'Escanear Código para Catálogo';
+      mode === 'sale' ? 'Escanear Producto para Venta' : 'Escanear Código para Nuevo Producto';
     this.el('scanner-continuous').checked = this.continuous;
     this.el('scanner-continuous-wrap').style.display = mode === 'sale' ? 'flex' : 'none';
     this.renderLastScan(null);
     this.hideOverlay();
+
+    // Si estamos escaneando para el formulario, ocultamos temporalmente el formulario
+    // para que nunca quede encima de la cámara ni estorbe al cerrarlo
+    const prodModal = this.el('modal-product-form');
+    if (mode === 'form' && prodModal) {
+      prodModal.dataset.pausedForScan = prodModal.classList.contains('open') ? '1' : '0';
+      prodModal.classList.remove('open');
+    }
 
     this.el('modal-camera-scanner').classList.add('open');
     await this.startCamera();
   },
 
   close() {
-    this.startToken++;                 // cancela arranques pendientes
+    this.startToken++;
     this.stopCamera();
     this.el('modal-camera-scanner').classList.remove('open');
+
+    // Si se cerró el escáner mientras estaba en pausa por el formulario, restaurar el formulario
+    const prodModal = this.el('modal-product-form');
+    if (this.mode === 'form' && prodModal && prodModal.dataset.pausedForScan === '1') {
+      prodModal.dataset.pausedForScan = '0';
+      prodModal.classList.add('open');
+    }
   },
 
   /** Cierra el escáner y, en móvil, abre el panel de la orden. */
@@ -345,11 +361,54 @@ const CameraScanner = {
     if (navigator.vibrate) navigator.vibrate(60);
     this.flash();
 
-    if (this.mode === 'form') {
-      this.close();
-      this.el('f-prod-code').value = code;
-      Inventory.onBarcodeInput(code);
-      UI.toast(`Código ${code} capturado en el formulario`);
+    // Modo Escáner Remoto desde el teléfono hacia la caja de la computadora
+    if (this.mode === 'sale' && typeof RemoteLink !== 'undefined' && RemoteLink.remoteScannerMode) {
+      const sent = RemoteLink.sendScanToPos(code);
+      if (!sent) {
+        UI.toast('WebSocket desconectado: verifica la sala y conexión');
+        return;
+      }
+      if (this.continuous) {
+        const box = this.el('scanner-last-scan');
+        if (box) {
+          box.hidden = false;
+          box.classList.remove('warn');
+          box.innerHTML = `
+            <div class="scanner-last-info">
+              <strong>Código enviado: ${this.esc(code)}</strong>
+              <span>Esperando confirmación de la caja en PC...</span>
+            </div>
+          `;
+        }
+        const manual = this.el('scanner-manual-code');
+        if (manual) manual.value = '';
+      } else {
+        this.close();
+        UI.toast(`Código ${code} enviado a la caja`);
+      }
+      return;
+    }
+
+if (this.mode === 'form') {
+      // Marcar que ya no debe reabrirse por pausa, sino pasar directo al formulario con datos
+      const prodModal = this.el('modal-product-form');
+      if (prodModal) prodModal.dataset.pausedForScan = '0';
+
+      this.startToken++;
+      this.stopCamera();
+      this.el('modal-camera-scanner').classList.remove('open');
+
+      if (prodModal) prodModal.classList.add('open');
+      const codeInput = this.el('f-prod-code');
+      if (codeInput) {
+        codeInput.value = code;
+        codeInput.dispatchEvent(new Event('change'));
+      }
+
+      if (typeof Inventory !== 'undefined' && typeof Inventory.lookupBarcodeFromApi === 'function') {
+        Inventory.lookupBarcodeFromApi(code);
+      }
+      UI.toast(`Código ${code} escaneado — autocompletando datos...`);
       return;
     }
 
@@ -480,7 +539,37 @@ const CameraScanner = {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.isOpen()) this.close();
     });
-  }
+  },
+  syncRemoteModeUI() {
+    const chk = this.el('scanner-remote-mode-chk');
+    const roomInp = this.el('ws-room-input');
+    if (chk && typeof RemoteLink !== 'undefined') chk.checked = RemoteLink.remoteScannerMode;
+    if (roomInp && typeof RemoteLink !== 'undefined' && document.activeElement !== roomInp) {
+      roomInp.value = RemoteLink.room;
+    }
+    if (this.isOpen() && this.mode === 'sale') {
+      const isRemote = typeof RemoteLink !== 'undefined' && RemoteLink.remoteScannerMode;
+      this.el('scanner-title-heading').textContent = isRemote
+        ? `Escáner Remoto → PC (${RemoteLink.room})`
+        : 'Escanear Producto para Venta';
+    }
+  },
+
+  onRemoteAck(msg) {
+    if (!this.isOpen() || this.mode !== 'sale') return;
+    this.sessionCount = Number(msg.itemsCount) || this.sessionCount;
+    const box = this.el('scanner-last-scan');
+    if (!box) return;
+    box.hidden = false;
+    box.classList.remove('warn');
+    box.innerHTML = `
+      <div class="scanner-last-info">
+        <strong>Enviado a la PC (${this.esc(msg.room || '')})</strong>
+        <span>${this.esc(msg.lastItemName || 'Producto agregado')} · Total orden: ${UI.money(msg.total || 0)}</span>
+      </div>
+      <span class="shoppy-badge badge-mint">${this.esc(String(msg.itemsCount || 0))} arts.</span>
+    `;
+  },
 };
 
 CameraScanner.bindGlobalEvents();

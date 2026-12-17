@@ -204,12 +204,19 @@ const Inventory = {
     document.getElementById('modal-product-form').classList.add('open');
   },
 
-  closeModal() {
-    document.getElementById('modal-product-form').classList.remove('open');
-    document.getElementById('form-dict-dropdown').classList.remove('open');
-    this.setMetaStatus('');
-  },
-
+closeModal() {
+  const prodModal = document.getElementById('modal-product-form');
+  if (prodModal) {
+    prodModal.dataset.pausedForScan = '0';
+    prodModal.classList.remove('open');
+  }
+  if (typeof CameraScanner !== 'undefined' && CameraScanner.isOpen() && CameraScanner.mode === 'form') {
+    CameraScanner.close();
+  }
+  const dd = document.getElementById('form-dict-dropdown');
+  if (dd) dd.classList.remove('open');
+  this.setMetaStatus('');
+},
   onBarcodeInput(code) {
     clearTimeout(this._barcodeTimer);
     const clean = String(code || '').trim();
@@ -227,22 +234,42 @@ const Inventory = {
     this._barcodeTimer = setTimeout(() => this.lookupBarcodeFromApi(clean), delay);
   },
 
-  async lookupBarcodeFromApi(clean) {
-    this.setMetaStatus(`Buscando código ${clean} y precio MXN en servidor...`, 'loading');
-    const hit = await StorageAPI.lookupBarcode(clean);
+async lookupBarcodeFromApi(clean) {
+  const code = String(clean || '').trim();
+  if (!code) return;
 
-    if (hit) {
-      this.applyDictSuggestion(hit);
-      const fuenteTxt = hit.precio > 0
-        ? `Autocompletado con precio sugerido (${UI.money(hit.precio)}) — verifica antes de guardar`
-        : 'Nombre y foto autocompletados (ingresa tu precio de venta)';
-      this.setMetaStatus(fuenteTxt, 'success');
-      UI.toast(`Encontrado: ${hit.nombre}`);
-      return;
-    }
+  const existingProd = Store.productos.find(p => String(p.codigo).trim() === code);
+  if (existingProd && !document.getElementById('f-prod-id').value) {
+    this.editModal(existingProd.id);
+    UI.toast(`Producto ya existe en tu catálogo: ${existingProd.nombre}`);
+    return;
+  }
 
-    this.setMetaStatus('Código nuevo: completa los campos y el servidor lo aprenderá.', 'warn');
-  },
+  // Relleno inmediato si ya está en diccionario local mientras consulta precios actualizados en API
+  const localDict = Store.diccionario.find(d => String(d.codigo).trim() === code);
+  if (localDict) {
+    this.applyDictSuggestion(localDict);
+  }
+
+  this.setMetaStatus(`Consultando metadata y precio MXN para código ${code}...`, 'loading');
+  const hit = await StorageAPI.lookupBarcode(code);
+
+  if (hit) {
+    this.applyDictSuggestion(hit);
+    const fuenteTxt = Number(hit.precio) > 0
+      ? `Autocompletado con precio sugerido (${UI.money(hit.precio)}) — confirma y guarda`
+      : 'Nombre, categoría y foto autocompletados — ingresa tu precio de venta';
+    this.setMetaStatus(fuenteTxt, 'success');
+    UI.toast(`Autocompletado: ${hit.nombre}`);
+    return;
+  }
+
+  if (!localDict) {
+    this.setMetaStatus('Código nuevo: llena el nombre y precio; se guardará en el diccionario.', 'warn');
+    const nameEl = document.getElementById('f-prod-name');
+    if (nameEl) nameEl.focus();
+  }
+},
 
   onNameInput(val) {
     clearTimeout(this._nameTimer);

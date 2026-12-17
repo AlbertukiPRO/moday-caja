@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const PORT = 4001;
 const HOST = '127.0.0.1';
@@ -616,6 +617,227 @@ const server = http.createServer(async (req, res) => {
     console.error('[Error API 500]:', err);
     return sendJson(res, 500, { ok: false, error: err.message });
   }
+});
+
+// ============================================================================
+// WEBSOCKET NATIVO RFC 6455 (/ws) — MODO ESCÁNER TELÉFONO <-> CAJA PC
+// ============================================================================
+const rooms = new Map(); // roomId -> Set<socket>
+
+function getRoomSockets(roomId) {
+  const key = String(roomId || 'CAJA-01').trim().toUpperCase();
+  if (!rooms.has(key)) rooms.set(key, new Set());
+  return { key, set: rooms.get(key) };
+}
+
+function encodeWsFrame(textPayload) {
+  const data = Buffer.from(String(textPayload), 'utf8');
+  const len = data.length;
+  let header;
+
+  if (len < 126) {
+    header = Buffer.alloc(2);
+    header[0] = 0x81; // FIN + text frame
+    header[1] = len;
+  } else if (len < 65536) {
+    header = Buffer.alloc(4);
+    header[0] = 0x81;
+    header[1] = 126;
+    header.writeUInt16BE(len, 2);
+  } else {
+    header = Buffer.alloc(10);
+    header[0] = 0x81;
+    header[1] = 127;
+    header.writeBigUInt64BE(BigInt(len), 2);
+  }
+  return Buffer.concat([header, data]);
+}
+
+function decodeWsFrames(buffer) {
+  const messages = [];
+  let offset = 0;
+
+  while (offset + 2 <= buffer.length) {
+    const b0 = buffer[offset];
+    const b1 = buffer[offset + 1];
+    const opcode = b0 & 0x0f;
+    const masked = (b1 & 0x80) !== 0;
+    let payloadLen = b1 & 0x7f;
+    let cursor = offset + 2;
+
+    if (payloadLen === 126) {
+      if (cursor + 2 > buffer.length) break;
+      payloadLen = buffer.readUInt16BE(cursor);
+      cursor += 2;
+    } else if (payloadLen === 127) {
+      if (cursor + 8 > buffer.length) break;
+      payloadLen = Number(buffer.readBigUInt64BE(cursor));
+      cursor += 8;
+    }
+
+    const maskKeyLen = masked ? 4 : 0;
+    if (cursor + maskKeyLen + payloadLen > buffer.length) break;
+
+    let maskKey = null;
+    if (masked) {
+      maskKey = buffer.subarray(cursor, cursor + 4);
+      cursor += 4;
+    }
+
+    const rawPayload = Buffer.from(buffer.subarray(cursor, cursor + payloadLen));
+    if (masked && maskKey) {
+      for (let i = 0; i < rawPayload.length; i++) {
+        rawPayload[i] ^= maskKey[i % 4];
+      }
+    }
+
+    offset = cursor + payloadLen;
+
+    if (opcode === 0x8) {
+      messages.push({ type: 'close' });
+    } else if (opcode === 0x9) {
+      // Pong frame ante Ping
+      messages.push({ type: 'ping', payload: rawPayload });
+    } else if (opcode === 0x1) {
+      messages.push({ type: 'text', text: rawPayload.toString('utf8') });
+    }
+  }
+
+  return { messages, remaining: buffer.subarray(offset) };
+}
+
+function broadcastRoom(roomId, payloadObj, senderSocket = null) {
+  const { set } = getRoomSockets(roomId);
+  const frame = encodeWsFrame(JSON.stringify(payloadObj));
+  for (const sock of set) {
+    if (sock !== senderSocket && !sock.destroyed && sock.writable) {
+      sock.write(frame);
+    }
+  }
+}
+
+server.on('upgrade', (req, socket) => {
+  const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  if (urlObj.pathname !== '/ws') {
+    socket.destroy();
+    return;
+  }
+
+  const key = req.headers['sec-websocket-key'];
+  if (!key) {
+    socket.destroy();
+    return;
+  }
+
+  const acceptKey = crypto
+    .createHash('sha1')
+    .update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11')
+    .digest('base64');
+
+  socket.write([
+    'HTTP/1.1 101 Switching Protocols',
+    'Upgrade: websocket',
+    'Connection: Upgrade',
+    `Sec-WebSocket-Accept: ${acceptKey}`,
+    '\r\n'
+  ].join('\r\n'));
+
+  let currentRoom = (urlObj.searchParams.get('room') || 'CAJA-01').trim().toUpperCase();
+  let role = urlObj.searchParams.get('role') || 'pos';
+  let rxBuffer = Buffer.alloc(0);
+
+  const joinRoom = (nextRoom, nextRole) => {
+    if (currentRoom && rooms.has(currentRoom)) {
+      rooms.get(currentRoom).delete(socket);
+    }
+    currentRoom = String(nextRoom || 'CAJA-01').trim().toUpperCase();
+    role = nextRole || role;
+    const { set } = getRoomSockets(currentRoom);
+    set.add(socket);
+
+    const peers = Array.from(set).filter(s => s !== socket && !s.destroyed).length;
+    socket.write(encodeWsFrame(JSON.stringify({
+      event: 'room:joined',
+      room: currentRoom,
+      role,
+      peersConnected: peers
+    })));
+
+    broadcastRoom(currentRoom, {
+      event: 'peer:status',
+      room: currentRoom,
+      role,
+      connected: true,
+      peersConnected: set.size
+    }, socket);
+  };
+
+  joinRoom(currentRoom, role);
+
+  socket.on('data', (chunk) => {
+    rxBuffer = Buffer.concat([rxBuffer, chunk]);
+    const { messages, remaining } = decodeWsFrames(rxBuffer);
+    rxBuffer = Buffer.from(remaining);
+
+    for (const msg of messages) {
+      if (msg.type === 'close') {
+        socket.end();
+        return;
+      }
+      if (msg.type === 'ping') {
+        const pong = Buffer.alloc(2 + msg.payload.length);
+        pong[0] = 0x8a;
+        pong[1] = msg.payload.length;
+        msg.payload.copy(pong, 2);
+        socket.write(pong);
+        continue;
+      }
+      if (msg.type === 'text') {
+        try {
+          const data = JSON.parse(msg.text);
+          if (data.event === 'room:join') {
+            joinRoom(data.room || currentRoom, data.role || role);
+          } else if (data.event === 'remote:scan' && data.code) {
+            // El teléfono envía el código escaneado -> llega a la computadora
+            broadcastRoom(currentRoom, {
+              event: 'remote:scan',
+              room: currentRoom,
+              code: String(data.code).trim(),
+              at: new Date().toISOString()
+            }, socket);
+          } else if (data.event === 'remote:cart-sync') {
+            // La PC devuelve al teléfono cómo va la orden y el total
+            broadcastRoom(currentRoom, {
+              event: 'remote:cart-sync',
+              room: currentRoom,
+              itemsCount: Number(data.itemsCount) || 0,
+              total: Number(data.total) || 0,
+              lastItemName: data.lastItemName || ''
+            }, socket);
+          }
+        } catch (err) {
+          console.warn('[WS Parse]', err.message);
+        }
+      }
+    }
+  });
+
+  const cleanup = () => {
+    if (rooms.has(currentRoom)) {
+      rooms.get(currentRoom).delete(socket);
+      const remaining = rooms.get(currentRoom).size;
+      broadcastRoom(currentRoom, {
+        event: 'peer:status',
+        room: currentRoom,
+        role,
+        connected: false,
+        peersConnected: remaining
+      }, socket);
+    }
+  };
+
+  socket.on('close', cleanup);
+  socket.on('error', cleanup);
 });
 
 server.listen(PORT, HOST, () => {
