@@ -718,10 +718,11 @@ function broadcastRoom(roomId, payloadObj, senderSocket = null) {
 
 server.on('upgrade', (req, socket) => {
   const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  if (urlObj.pathname !== '/ws') {
-    socket.destroy();
-    return;
-  }
+const cleanPath = urlObj.pathname.replace(/\/+$/, '');
+if (cleanPath !== '/ws') {
+  socket.destroy();
+  return;
+}
 
   const key = req.headers['sec-websocket-key'];
   if (!key) {
@@ -822,19 +823,19 @@ server.on('upgrade', (req, socket) => {
     }
   });
 
-  const cleanup = () => {
-    if (rooms.has(currentRoom)) {
-      rooms.get(currentRoom).delete(socket);
-      const remaining = rooms.get(currentRoom).size;
-      broadcastRoom(currentRoom, {
-        event: 'peer:status',
-        room: currentRoom,
-        role,
-        connected: false,
-        peersConnected: remaining
-      }, socket);
-    }
-  };
+const cleanup = () => {
+  if (rooms.has(currentRoom)) {
+    rooms.get(currentRoom).delete(socket);
+    const remaining = rooms.get(currentRoom).size;
+    broadcastRoom(currentRoom, {
+      event: 'peer:status',
+      room: currentRoom,
+      role,
+      connected: false,
+      peersConnected: remaining
+    }, socket);
+  }
+};
 
   socket.on('close', cleanup);
   socket.on('error', cleanup);
