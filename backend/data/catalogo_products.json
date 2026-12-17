@@ -1,0 +1,36 @@
+[
+  {
+    "id": "p-1797489431531",
+    "codigo": "7501000127849",
+    "nombre": "Nito Bimbo 1 Pieza 62g",
+    "categoria": "Panadería",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 28,
+    "costo": 22.4,
+    "stock": 36,
+    "stockMin": 5,
+    "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/81027599/7501000112784_00.jpg?v=639304488352130000",
+    "etiquetas": [
+      "Caduca Pronto"
+    ],
+    "caducidad": ""
+  },
+  {
+    "id": "p-1797489526951",
+    "codigo": "261105530474",
+    "nombre": "Refresco Coca-Cola Original 3L",
+    "categoria": "Bebidas",
+    "proveedorId": "sup-femsa",
+    "proveedorNombre": "Coca-Cola FEMSA",
+    "precio": 45,
+    "costo": 36,
+    "stock": 40,
+    "stockMin": 5,
+    "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/81244389/7501055304745_00.jpg?v=639307082087370000",
+    "etiquetas": [
+      "Caduca Pronto"
+    ],
+    "caducidad": ""
+  }
+]

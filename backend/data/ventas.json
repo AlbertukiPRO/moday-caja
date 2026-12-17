@@ -1,0 +1,21 @@
+[
+  {
+    "folio": "V-1001",
+    "fecha": "2026-12-17T06:37:41.097Z",
+    "metodoPago": "Efectivo",
+    "total": 112,
+    "recibido": 112,
+    "cambio": 0,
+    "enCorte": false,
+    "items": [
+      {
+        "id": "p-1797489431531",
+        "codigo": "7501000127849",
+        "nombre": "Nito Bimbo 1 Pieza 62g",
+        "precio": 28,
+        "cantidad": 4,
+        "subtotal": 112
+      }
+    ]
+  }
+]
