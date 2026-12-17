@@ -757,5 +757,169 @@
     "proveedorNombre": "Abarrotes Mayorista",
     "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/80335360/7501083806686_00.jpg?v=639296109516600000",
     "fuentePrecio": "referencia_mx"
+  },
+  {
+    "codigo": "7500478015924",
+    "nombre": "Cholos clásica",
+    "categoria": "Abarrotes",
+    "precio": 25,
+    "costo": 22,
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/801/5924/front_en.4.200.jpg",
+    "fuentePrecio": "sin_precio"
+  },
+  {
+    "codigo": "841022601154",
+    "nombre": "Aceituna La Española Rellena De Anchoa Clásica 300g",
+    "categoria": "Abarrotes",
+    "precio": 67,
+    "costo": 53.6,
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/81630402/8410226011537_00.jpg?v=639312278667530000",
+    "fuentePrecio": "referencia_mx"
+  },
+  {
+    "codigo": "7506650075052",
+    "nombre": "Sillón Dicasa Milton color Chocolate",
+    "categoria": "Bebidas",
+    "precio": 4799,
+    "costo": 3839.2,
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/69373916/ROGGA0197506650075052_00.jpg?v=639140736218930000",
+    "fuentePrecio": "referencia_mx"
+  },
+  {
+    "codigo": "7506650035117",
+    "nombre": "Sillón Dicasa Sax color Chocolate",
+    "categoria": "Bebidas",
+    "precio": 4599,
+    "costo": 3679.2,
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/71332848/ROGGA0197506650035117_00.jpg?v=639168400844600000",
+    "fuentePrecio": "referencia_mx"
+  },
+  {
+    "codigo": "4973300007",
+    "nombre": "Salsa Picante Cholula Original 150 ml",
+    "categoria": "Abarrotes",
+    "precio": 39,
+    "costo": 31.2,
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/81630529/49733000079_00.jpg?v=639312279015470000",
+    "fuentePrecio": "referencia_mx"
+  },
+  {
+    "codigo": "0049733000062",
+    "nombre": "Salsa Cholula Picante Original 60ml",
+    "categoria": "Abarrotes",
+    "precio": 25,
+    "costo": 20,
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/80688557/49733000062_00.jpg?v=639300190880030000",
+    "fuentePrecio": "referencia_mx"
+  },
+  {
+    "codigo": "7501689001836",
+    "nombre": "Salchicha Clásica Hotdog Capistrano 1Kg",
+    "categoria": "Abarrotes",
+    "precio": 97,
+    "costo": 77.6,
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/80264223/7501689001836_00.jpg?v=639295232315530000",
+    "fuentePrecio": "referencia_mx"
+  },
+  {
+    "codigo": "750104002562",
+    "nombre": "Salchicha Clásica Vegana Better Balance 245g",
+    "categoria": "Abarrotes",
+    "precio": 51.5,
+    "costo": 41.2,
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/80346410/7501040025624_00.jpg?v=639296131533800000",
+    "fuentePrecio": "referencia_mx"
+  },
+  {
+    "codigo": "7500478014569",
+    "nombre": "Chokis clásica Gamesa",
+    "categoria": "Bebidas",
+    "precio": 0,
+    "costo": 0,
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/801/4569/front_es.13.200.jpg",
+    "fuentePrecio": "sin_precio"
+  },
+  {
+    "codigo": "7501000635306",
+    "nombre": "Chokis clásica",
+    "categoria": "Panadería",
+    "precio": 0,
+    "costo": 0,
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "imagen": "https://images.openfoodfacts.org/images/products/750/100/063/5306/front_es.13.200.jpg",
+    "fuentePrecio": "sin_precio"
+  },
+  {
+    "codigo": "7500478008926",
+    "nombre": "Chokis clásica",
+    "categoria": "Bebidas",
+    "precio": 0,
+    "costo": 0,
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/800/8926/front_es.3.200.jpg",
+    "fuentePrecio": "sin_precio"
+  },
+  {
+    "codigo": "7500478047659",
+    "nombre": "Chokis Clasica Gamesa",
+    "categoria": "Abarrotes",
+    "precio": 0,
+    "costo": 0,
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "imagen": "📦",
+    "fuentePrecio": "sin_precio"
+  },
+  {
+    "codigo": "500478",
+    "nombre": "Droogrek-0500478",
+    "categoria": "Abarrotes",
+    "precio": 0,
+    "costo": 0,
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "imagen": "📦",
+    "fuentePrecio": "sin_precio"
+  },
+  {
+    "codigo": "7500478037421",
+    "nombre": "Chokis chocobase Gamesa",
+    "categoria": "Abarrotes",
+    "precio": 0,
+    "costo": 0,
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/803/7421/front_en.9.200.jpg",
+    "fuentePrecio": "sin_precio"
+  },
+  {
+    "codigo": "01223088",
+    "nombre": "Chokis chocobase Gamesa",
+    "categoria": "Abarrotes",
+    "precio": 20,
+    "costo": 250,
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/803/7421/front_en.9.200.jpg"
   }
 ]

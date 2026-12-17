@@ -32,5 +32,39 @@
       "Caduca Pronto"
     ],
     "caducidad": ""
+  },
+  {
+    "id": "p-1797490624781",
+    "codigo": "7500478015924",
+    "nombre": "Cholos clásica",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "precio": 25,
+    "costo": 22,
+    "stock": 12,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/801/5924/front_en.4.200.jpg",
+    "etiquetas": [
+      "Caduca Pronto"
+    ],
+    "caducidad": ""
+  },
+  {
+    "id": "p-1797490863872",
+    "codigo": "01223088",
+    "nombre": "Chokis chocobase Gamesa",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "precio": 20,
+    "costo": 250,
+    "stock": 16,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/803/7421/front_en.9.200.jpg",
+    "etiquetas": [
+      "Caduca Pronto"
+    ],
+    "caducidad": ""
   }
 ]
