@@ -50,5 +50,18 @@
     "efectivoEsperado": 0,
     "efectivoContado": 0,
     "diferencia": 0
+  },
+  {
+    "folioCorte": "CORTE-105",
+    "fecha": "2026-12-19T07:02:25.068Z",
+    "notas": "Turno Matutino • Caja Principal #01",
+    "ticketsCerrados": 1,
+    "fondoInicial": 500,
+    "ventasEfectivo": 25,
+    "ventasTarjeta": 0,
+    "totalVentas": 25,
+    "efectivoEsperado": 525,
+    "efectivoContado": 525,
+    "diferencia": 0
   }
 ]
