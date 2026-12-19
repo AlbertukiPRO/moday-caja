@@ -210,3 +210,64 @@
 #offline-blocking-overlay.show {
   display: flex !important;
 }
+
+/* ==========================================================================
+   FIX TOPBAR MÓVIL + OCULTAR "MODO LOCAL" CUANDO HAY CONEXIÓN
+   ========================================================================== */
+.offline-pill-indicator {
+  display: none !important;
+  align-items: center;
+  gap: 0.3rem;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  border-radius: 999px;
+  padding: 0.22rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+body.is-offline .offline-pill-indicator {
+  display: inline-flex !important;
+}
+
+@media (max-width: 768px) {
+  .topbar.topbar-actions {
+    height: auto !important;
+    padding: 0.65rem 0.85rem !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 0.6rem !important;
+  }
+
+  /* Buscador a todo lo ancho para que no se corte el texto */
+  .topbar .topbar-left {
+    order: 2 !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+  }
+
+  .topbar .global-search-pill {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  /* Controles derechos en una sola fila limpia */
+  .topbar .topbar-right {
+    order: 1 !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.5rem !important;
+  }
+
+  .topbar .topbar-right .btn-pill {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+}
