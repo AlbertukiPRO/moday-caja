@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "id": "turno-1797664864368",
+    "userId": "usr-cajero-1",
+    "usuario": "Encargado Turno",
+    "rol": "clasico",
+    "inicio": "2026-12-19T07:21:04.368Z",
+    "fin": null
+  }
+]
