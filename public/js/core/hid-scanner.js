@@ -76,5 +76,12 @@ const HidScanner = {
     } else if (typeof POS !== 'undefined' && typeof POS.handleRemoteScan === 'function') {
       POS.handleRemoteScan(code);
     }
-  }
+  },
+  markHidDetected() {
+    localStorage.setItem('monday_hid_gslb1_detected', '1');
+    document.body.classList.add('hid-scanner-active');
+    if (typeof CameraScanner !== 'undefined' && CameraScanner.isOpen()) {
+      CameraScanner.close();
+    }
+  },
 };

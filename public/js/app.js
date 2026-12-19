@@ -22,7 +22,7 @@ const App = {
     Inventory.render();
     Suppliers.render();
     Corte.render();
-    BackendDocs.init();
+    if (typeof BackendDocs !== 'undefined') BackendDocs.init();
     if (typeof RemoteLink !== 'undefined') RemoteLink.connect();
   },
 

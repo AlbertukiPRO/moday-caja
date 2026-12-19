@@ -6,8 +6,8 @@
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#F7F8FA" />
-  <link rel="icon" type="image/png" href="/public/img/icono.png" />
-  <title>Monday Caja — Punto de Venta Inteligente</title>
+  <link rel="icon" type="image/png" href="img/icono.png" />
+  <title>Monday Caja — Punto de Venta</title>
 
   <!-- Tipografías: Plus Jakarta Sans, Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +18,7 @@
   <!-- Phosphor Icons -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-  <!-- Estilos (el orden importa: responsive y print van al final) -->
+  <!-- Estilos (el orden importa: responsive, print y ui-fixes van al final) -->
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/components.css" />
@@ -29,8 +29,8 @@
   <link rel="stylesheet" href="css/feedback.css" />
   <link rel="stylesheet" href="css/mobile.css" />
   <link rel="stylesheet" href="css/print.css" />
+  <link rel="stylesheet" href="css/ui-fixes.css" />
 
-  <!-- Ajustes para fotos reales del API (:4001), autocompletado y estados vacíos -->
   <style>
     [hidden] {
       display: none !important;
@@ -85,55 +85,68 @@
       border: 1px dashed #CBD5E1;
       border-radius: 18px;
     }
+
+    /* Jerarquía de capas para modales (cámara siempre encima del formulario) */
     #modal-product-form {
       z-index: 1050;
     }
+
     #modal-camera-scanner {
       z-index: 1200;
     }
+
     #modal-manual-sale,
     #modal-supplier-form,
-    #modal-thermal-ticket {
+    #modal-thermal-ticket,
+    #modal-auth-login,
+    #modal-users-admin {
       z-index: 1250;
+    }
+
+    /* Ocultar opciones solo de administrador cuando el rol activo es clásico */
+    body.role-clasico .admin-only {
+      display: none !important;
     }
   </style>
 </head>
 
 <body>
 
+  <!-- ========================================================================
+       OVERLAY DE PANTALLA COMPLETA AL PERDER CONEXIÓN (PASO A MODO LOCAL)
+       ======================================================================== -->
+  <div id="offline-blocking-overlay" role="alert" aria-live="assertive">
+    <div style="font-size:3rem;">📡</div>
+    <h2 style="margin:0; font-size:1.5rem;">Sin conexión</h2>
+    <p style="max-width:340px; color:#cbd5e1; margin:0; line-height:1.45;">
+      Activando modo local para que no pierdas tus ventas ni registros. Tus datos se enviarán automáticamente al volver
+      la conexión.
+    </p>
+    <button type="button" class="btn-pill btn-blue"
+      style="padding:0.75rem 1.4rem; font-size:0.9rem; margin-top:0.4rem;"
+      onclick="OfflineSync.dismissOverlay()">
+      Continuar en modo local
+    </button>
+  </div>
+
   <div class="app-shell">
     <!-- ======================================================================
-         SIDEBAR IZQUIERDA LIMPIA ESTILO "SELLERBOD"
+         SIDEBAR IZQUIERDA LIMPIA (SIN CTA BOX NI SECCIÓN TÉCNICA)
          ====================================================================== -->
     <aside class="sidebar">
       <div>
         <div class="brand-header">
           <a href="#" class="brand-identity" onclick="App.navigate('pos'); return false;">
-            <div class="brand-icon"><img src="img/icono.png" width="50" height="50" alt="" srcset=""></div>
+            <div class="brand-icon"><img src="img/icono.png" width="50" height="50" alt="Monday Caja"></div>
             <div>
               <span class="brand-title">Monday Caja</span>
-              <span class="brand-domain">monday-caja.com.mx</span>
+              <span class="brand-domain">Punto de Venta</span>
             </div>
           </a>
         </div>
 
-        <!-- Tarjeta CTA Rápida con Pill Negro estilo Sellerbod -->
-        <div class="sidebar-cta-box">
-          <p>Escanea códigos con la cámara o agrega venta libre al instante.</p>
-          <div class="sidebar-cta-actions">
-            <button class="btn-pill btn-black" style="flex:1; padding:0.52rem 0.8rem; font-size:0.8rem;"
-              onclick="CameraScanner.open('sale')">
-              <i class="ph-bold ph-barcode"></i> Escanear
-            </button>
-            <button class="btn-pill btn-white" style="padding:0.52rem 0.75rem; font-size:0.8rem;"
-              onclick="POS.openManualSaleModal()" title="Venta manual rápida">
-              <i class="ph-bold ph-plus"></i> Libre
-            </button>
-          </div>
-        </div>
-
         <nav class="nav-menu">
-          <span class="nav-section-label">Operación POS</span>
+          <span class="nav-section-label">Operación</span>
           <button class="nav-link active" data-nav="pos">
             <span class="nav-link-left"><i class="ph ph-storefront"></i> Caja Rápida</span>
           </button>
@@ -148,9 +161,12 @@
             <span class="nav-link-left"><i class="ph ph-vault"></i> Corte de Caja</span>
           </button>
 
-          <span class="nav-section-label" style="margin-top:0.65rem;">Infraestructura</span>
-          <button class="nav-link" data-nav="backend">
-            <span class="nav-link-left"><i class="ph ph-database"></i> JSON &amp; EC2 RHEL</span>
+          <span class="nav-section-label" style="margin-top:0.65rem;">Turnos y Acceso</span>
+          <button type="button" class="nav-link" onclick="AuthRoles.openLoginModal()">
+            <span class="nav-link-left"><i class="ph ph-user-switch"></i> Cambiar Turno</span>
+          </button>
+          <button type="button" class="nav-link admin-only" onclick="AuthRoles.openUsersModal()">
+            <span class="nav-link-left"><i class="ph ph-users-three"></i> Usuarios y Roles</span>
           </button>
         </nav>
       </div>
@@ -158,103 +174,68 @@
       <div class="sidebar-footer">
         <div style="display:flex; align-items:center; justify-content:space-between;">
           <span>© 2026 Monday Caja</span>
-          <span class="shoppy-badge badge-mint">API :4001</span>
+          <span class="shoppy-badge badge-mint" id="sidebar-mode-badge">Activo</span>
         </div>
       </div>
     </aside>
 
     <!-- ======================================================================
-         CONTENEDOR DERECHO: HEADER "SHOPPY" + VISTAS
+         CONTENEDOR DERECHO: HEADER RESPONSIVO + VISTAS
          ====================================================================== -->
     <div class="main-wrapper">
-      <!-- Topbar estilo Shoppy -->
-      <header class="topbar">
-        <div class="topbar-left">
+      <header class="topbar topbar-actions">
+        <div class="topbar-left" style="flex:1 1 240px; min-width:0;">
           <div class="global-search-pill">
             <i class="ph ph-magnifying-glass search-ico"></i>
             <input type="text" id="global-pos-search"
-              placeholder="Buscar en catálogo o registrar nuevo (ej. Paketaxo, Coca-Cola, 750...)..."
+              placeholder="Buscar producto o escanear código..."
               autocomplete="off" />
             <div id="global-search-dropdown" class="autocomplete-menu"></div>
           </div>
         </div>
 
-        <div class="topbar-right">
-          <div class="server-pill" onclick="App.navigate('backend')" title="Estado de conexión API Node.js (:4001)">
+        <div class="topbar-right" style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+          <span class="offline-pill-indicator">📡 Modo local</span>
+
+          <div class="server-pill" title="Estado de conexión">
             <span class="online-dot" id="srv-status-dot"></span>
-            <span class="srv-txt" id="srv-status-label">monday-caja.com.mx • Conectando...</span>
+            <span class="srv-txt" id="srv-status-label">En línea</span>
           </div>
 
-          <button class="btn-pill btn-white" style="padding:0.45rem 0.85rem; font-size:0.8rem;"
+          <button type="button" class="btn-pill btn-white camera-scan-trigger"
+            style="padding:0.45rem 0.85rem; font-size:0.8rem;"
             onclick="Inventory.openModal(true)">
             <i class="ph-bold ph-camera-plus"></i> Alta Escáner
           </button>
 
-          <div class="cashier-profile">
+          <button type="button" class="cashier-profile" id="cashier-profile-btn"
+            style="background:transparent; border:none; cursor:pointer; text-align:left;"
+            onclick="AuthRoles.openLoginModal()" title="Cambiar encargado o turno">
             <div class="cashier-info">
-              <div class="cashier-name">Caja Principal #01</div>
-              <div class="cashier-role">Turno Activo • En línea</div>
+              <div class="cashier-name" id="active-user-name">Caja Principal #01</div>
+              <div class="cashier-role" id="active-user-role">Turno Activo</div>
             </div>
-            <div class="avatar-circle">
+            <div class="avatar-circle" id="active-user-initials">
               MC
               <span class="avatar-status"></span>
             </div>
-          </div>
+          </button>
         </div>
       </header>
 
       <!-- WORKSPACE DINÁMICO -->
       <main class="workspace">
 
-        <!-- TIRA HORIZONTAL DE MÉTRICAS DIVIDIDAS ESTILO "SHOPPY" -->
+        <!-- TIRA HORIZONTAL DE MÉTRICAS (KPI CADUCA PRONTO FUNCIONA COMO FILTRO) -->
         <div class="shoppy-kpi-strip" id="global-kpi-strip"></div>
 
         <!-- ==================================================================
-             MÓDULO 1: CAJA RÁPIDA (POS)
+             MÓDULO 1: CAJA RÁPIDA (POS) — ORDEN FIJA A LA IZQUIERDA EN DESKTOP
              ================================================================== -->
         <section id="view-pos" class="view-pane active">
-          <div class="pos-grid-layout">
+          <div class="pos-grid-layout pos-desktop-layout">
 
-            <!-- Columna Izquierda: Catálogo Shoppy + Categorías Sell Ease -->
-            <div class="surface-card catalog-control-card">
-              <div class="catalog-top-row">
-                <div class="catalog-heading">
-                  Productos <span class="count" id="pos-prod-counter">(0)</span>
-                </div>
-
-                <div class="catalog-tools">
-                  <div class="pos-inline-search">
-                    <i class="ph ph-barcode"></i>
-                    <input type="text" id="pos-filter-input" placeholder="Filtrar catálogo o código..."
-                      oninput="POS.renderCatalog()" />
-                  </div>
-
-                  <button class="btn-pill btn-white" style="padding:0.48rem 0.85rem; font-size:0.8rem;"
-                    onclick="POS.openManualSaleModal()">
-                    <i class="ph-bold ph-pencil-simple-line"></i> Concepto Libre
-                  </button>
-
-                  <div class="view-toggle-group">
-                    <button class="view-toggle-btn active" id="btn-pos-grid" onclick="POS.setViewMode('grid')"
-                      title="Vista Cuadrícula">
-                      <i class="ph-bold ph-squares-four"></i>
-                    </button>
-                    <button class="view-toggle-btn" id="btn-pos-list" onclick="POS.setViewMode('list')"
-                      title="Vista Lista">
-                      <i class="ph-bold ph-rows"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Píldoras de Categorías con Icono estilo Sell Ease -->
-              <div class="sellease-categories-row" id="pos-categories-bar"></div>
-
-              <!-- Tarjetas de Productos con controles - / + circulares azules -->
-              <div id="pos-catalog-container" class="products-grid-view"></div>
-            </div>
-
-            <!-- Columna Derecha: Panel "Order Cart" estilo Sell Ease -->
+            <!-- Panel Orden Actual (Fijo a la izquierda en escritorio, drawer en móvil) -->
             <aside class="order-cart-panel" id="order-cart-drawer">
               <div class="order-cart-header">
                 <div class="order-cart-title">
@@ -262,23 +243,21 @@
                   <span class="shoppy-badge badge-category" id="cart-folio-tag">#V-1001</span>
                 </div>
                 <div style="display:flex; gap:0.4rem;">
-                  <button class="btn-pill btn-soft-red" style="padding:0.32rem 0.7rem; font-size:0.75rem;"
+                  <button type="button" class="btn-pill btn-soft-red" style="padding:0.32rem 0.7rem; font-size:0.75rem;"
                     onclick="POS.clearCart()">
                     <i class="ph-bold ph-trash"></i> Limpiar
                   </button>
-                  <button class="icon-close-btn" id="btn-close-mobile-drawer" style="display:none;"
+                  <button type="button" class="icon-close-btn" id="btn-close-mobile-drawer" style="display:none;"
                     onclick="POS.toggleMobileDrawer(false)">
                     <i class="ph-bold ph-x"></i>
                   </button>
                 </div>
               </div>
 
-              <!-- Bloque de artículos sobre contenedor azul pastel #EEF4FF -->
               <div class="order-pastel-box">
                 <div id="cart-items-list" class="order-items-card"></div>
               </div>
 
-              <!-- Resumen y Cobro en Azul Pastel #EEF4FF -->
               <div class="payment-summary-area tabular-nums">
                 <div class="total-payment-row">
                   <span class="total-payment-label">Total a Cobrar <small id="cart-qty-summary">(0 arts.)</small></span>
@@ -286,22 +265,24 @@
                 </div>
 
                 <div class="pay-method-pills">
-                  <button class="pay-pill-opt active" id="pay-opt-cash" onclick="POS.setPaymentMethod('Efectivo')">
+                  <button type="button" class="pay-pill-opt active" id="pay-opt-cash"
+                    onclick="POS.setPaymentMethod('Efectivo')">
                     <i class="ph-bold ph-money"></i> Efectivo
                   </button>
-                  <button class="pay-pill-opt" id="pay-opt-card" onclick="POS.setPaymentMethod('Tarjeta / Transf.')">
+                  <button type="button" class="pay-pill-opt" id="pay-opt-card"
+                    onclick="POS.setPaymentMethod('Tarjeta / Transf.')">
                     <i class="ph-bold ph-credit-card"></i> Tarjeta / Transf.
                   </button>
                 </div>
 
                 <div id="cash-payment-controls" style="display:flex; flex-direction:column; gap:0.6rem;">
                   <div class="quick-cash-pills">
-                    <button class="cash-chip exact" onclick="POS.setQuickCash('exact')">Exacto</button>
-                    <button class="cash-chip" onclick="POS.setQuickCash(20)">$20</button>
-                    <button class="cash-chip" onclick="POS.setQuickCash(50)">$50</button>
-                    <button class="cash-chip" onclick="POS.setQuickCash(100)">$100</button>
-                    <button class="cash-chip" onclick="POS.setQuickCash(200)">$200</button>
-                    <button class="cash-chip" onclick="POS.setQuickCash(500)">$500</button>
+                    <button type="button" class="cash-chip exact" onclick="POS.setQuickCash('exact')">Exacto</button>
+                    <button type="button" class="cash-chip" onclick="POS.setQuickCash(20)">$20</button>
+                    <button type="button" class="cash-chip" onclick="POS.setQuickCash(50)">$50</button>
+                    <button type="button" class="cash-chip" onclick="POS.setQuickCash(100)">$100</button>
+                    <button type="button" class="cash-chip" onclick="POS.setQuickCash(200)">$200</button>
+                    <button type="button" class="cash-chip" onclick="POS.setQuickCash(500)">$500</button>
                   </div>
 
                   <div class="customer-pay-input-wrap">
@@ -317,78 +298,137 @@
                 </div>
               </div>
 
-              <!-- Botones Pill Principal Azul #3B82F6 y Secundario Negro #111827 -->
+              <!-- Cobro directo (sin botón de cámara en escritorio; el lector USB funciona siempre) -->
               <div class="cart-cta-stack">
-                <button id="btn-submit-sale" class="btn-pill btn-blue btn-checkout-main" onclick="POS.completeSale()"
-                  disabled>
-                  <i class="ph-bold ph-printer"></i> Cobrar e Imprimir Ticket POS
-                </button>
-                <button class="btn-pill btn-black" style="width:100%; padding:0.75rem;"
-                  onclick="CameraScanner.open('sale')">
-                  <i class="ph-bold ph-qr-code"></i> Escanear Código con Cámara
+                <button type="button" id="btn-submit-sale" class="btn-pill btn-blue btn-checkout-main"
+                  onclick="POS.completeSale()" disabled>
+                  <i class="ph-bold ph-printer"></i> Cobrar e Imprimir Ticket
                 </button>
               </div>
             </aside>
+
+            <!-- Catálogo de Productos -->
+            <div class="surface-card catalog-control-card">
+              <div class="catalog-top-row">
+                <div class="catalog-heading">
+                  Productos <span class="count" id="pos-prod-counter">(0)</span>
+                </div>
+
+                <div class="catalog-tools" style="flex-wrap:wrap;">
+                  <div class="pos-inline-search">
+                    <i class="ph ph-barcode"></i>
+                    <input type="text" id="pos-filter-input" placeholder="Filtrar producto o código..."
+                      oninput="POS.renderCatalog()" />
+                  </div>
+
+                  <button type="button" class="btn-pill btn-white" style="padding:0.48rem 0.85rem; font-size:0.8rem;"
+                    onclick="POS.openManualSaleModal()">
+                    <i class="ph-bold ph-pencil-simple-line"></i> Concepto Libre
+                  </button>
+
+                  <div class="view-toggle-group">
+                    <button type="button" class="view-toggle-btn active" id="btn-pos-grid"
+                      onclick="POS.setViewMode('grid')" title="Vista Cuadrícula">
+                      <i class="ph-bold ph-squares-four"></i>
+                    </button>
+                    <button type="button" class="view-toggle-btn" id="btn-pos-list"
+                      onclick="POS.setViewMode('list')" title="Vista Lista">
+                      <i class="ph-bold ph-rows"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sellease-categories-row" id="pos-categories-bar"></div>
+              <div id="pos-catalog-container" class="products-grid-view"></div>
+            </div>
 
           </div>
         </section>
 
         <!-- ==================================================================
-             MÓDULO 2: INVENTARIO POR CATEGORÍAS + METADATA API :4001
+             MÓDULO 2: INVENTARIO (BUSCADOR DINÁMICO + FILTROS EN ICONO AJUSTES)
              ================================================================== -->
         <section id="view-inventory" class="view-pane">
           <div class="mint-hero-banner">
             <div class="mint-hero-text">
-              <h2>Catálogo e Inventario Inteligente</h2>
-              <p>Busca cualquier mercancía por código o nombre: consulta precios de referencia en MXN, foto y proveedor
-                desde tu servicio en el puerto <strong>4001</strong> y lo guarda en
-                <strong>diccionario_productos.json</strong>.</p>
+              <h2>Catálogo e Inventario</h2>
+              <p>Consulta existencias, fechas de caducidad y registra nuevos productos al instante por nombre o código
+                de barras.</p>
             </div>
             <div class="mint-hero-actions">
-              <button class="btn-pill btn-black" onclick="Inventory.openModal(true)">
+              <button type="button" class="btn-pill btn-black camera-scan-trigger" onclick="Inventory.openModal(true)">
                 <i class="ph-bold ph-camera"></i> + Nuevo con Escáner
               </button>
-              <button class="btn-pill btn-white" onclick="Inventory.openModal(false)">
-                <i class="ph-bold ph-magnifying-glass-plus"></i> Buscar / Alta Manual
+              <button type="button" class="btn-pill btn-white" onclick="Inventory.openModal(false)">
+                <i class="ph-bold ph-plus-circle"></i> Alta de Producto
               </button>
             </div>
           </div>
 
-          <!-- Barra de Filtros estilo Sellerbod / Shoppy -->
-          <div class="surface-card"
-            style="padding:1.15rem; margin-bottom:1.2rem; display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; justify-content:space-between;">
-            <div style="display:flex; flex-wrap:wrap; gap:0.65rem; flex:1;">
-              <input type="text" id="inv-filter-q" class="field-input"
-                style="max-width:290px; border-radius:var(--radius-pill);"
-                placeholder="Buscar por nombre, código o proveedor..." oninput="Inventory.render()" />
-              <select id="inv-filter-cat" class="field-input" style="width:auto; border-radius:var(--radius-pill);"
-                onchange="Inventory.render()">
-                <option value="ALL">Todas las Categorías</option>
-                <option value="Frituras">Frituras</option>
-                <option value="Bebidas">Bebidas</option>
-                <option value="Lácteos">Lácteos</option>
-                <option value="Panadería">Panadería</option>
-                <option value="Abarrotes">Abarrotes</option>
-              </select>
-              <select id="inv-filter-tag" class="field-input" style="width:auto; border-radius:var(--radius-pill);"
-                onchange="Inventory.render()">
-                <option value="ALL">Todas las Etiquetas</option>
-                <option value="Best Seller">🔥 Best Seller</option>
-                <option value="Caduca Pronto">⏳ Caduca Pronto</option>
-                <option value="Nuevo">✨ Nuevo</option>
-                <option value="LOW_STOCK">⚠️ Bajo Stock</option>
-              </select>
-            </div>
+          <!-- Buscador visible y dinámico + Filtros desplegables desde icono de ajustes -->
+          <div class="surface-card" style="padding:1rem 1.15rem; margin-bottom:1.2rem;">
+            <div class="inv-search-bar">
+              <div class="inv-search-wrap">
+                <i class="ph ph-magnifying-glass"
+                  style="position:absolute; left:14px; color:#64748b; font-size:1.1rem; pointer-events:none;"></i>
+                <input type="search" id="inv-filter-q"
+                  placeholder="Buscar producto por nombre, código o proveedor..."
+                  oninput="Inventory.render()" />
+                <button type="button" id="btn-inv-filters" class="btn-filter-settings"
+                  title="Mostrar u ocultar filtros" aria-label="Filtros"
+                  onclick="Inventory.toggleFiltersPanel()">
+                  <i class="ph-bold ph-sliders-horizontal" style="font-size:1.2rem;"></i>
+                </button>
+              </div>
 
-            <div style="display:flex; align-items:center; gap:0.6rem;">
-              <button class="btn-pill btn-mint" onclick="App.navigate('suppliers')">
-                <i class="ph-bold ph-chart-line-up"></i> Ir a Predicción Proveedores
-              </button>
-              <div class="view-toggle-group">
-                <button class="view-toggle-btn active" id="btn-inv-grid" onclick="Inventory.setViewMode('grid')"><i
-                    class="ph-bold ph-squares-four"></i></button>
-                <button class="view-toggle-btn" id="btn-inv-list" onclick="Inventory.setViewMode('list')"><i
-                    class="ph-bold ph-rows"></i></button>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <button type="button" class="btn-pill btn-mint" onclick="App.navigate('suppliers')">
+                  <i class="ph-bold ph-chart-line-up"></i> Pedidos
+                </button>
+                <div class="view-toggle-group">
+                  <button type="button" class="view-toggle-btn active" id="btn-inv-grid"
+                    onclick="Inventory.setViewMode('grid')" title="Vista Cuadrícula">
+                    <i class="ph-bold ph-squares-four"></i>
+                  </button>
+                  <button type="button" class="view-toggle-btn" id="btn-inv-list"
+                    onclick="Inventory.setViewMode('list')" title="Vista Lista">
+                    <i class="ph-bold ph-rows"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Panel de filtros oculto por defecto -->
+              <div id="inv-filters-drawer" class="inv-filters-drawer">
+                <select id="inv-filter-cat" class="field-input" style="width:auto; min-width:170px;"
+                  onchange="Inventory.render()">
+                  <option value="ALL">Todas las Categorías</option>
+                  <option value="Frituras">Frituras</option>
+                  <option value="Bebidas">Bebidas</option>
+                  <option value="Lácteos">Lácteos</option>
+                  <option value="Panadería">Panadería</option>
+                  <option value="Abarrotes">Abarrotes</option>
+                </select>
+
+                <select id="inv-filter-tag" class="field-input" style="width:auto; min-width:170px;"
+                  onchange="Inventory.render()">
+                  <option value="ALL">Todas las Etiquetas</option>
+                  <option value="Best Seller">🔥 Best Seller</option>
+                  <option value="Caduca Pronto">⏳ Caduca Pronto</option>
+                  <option value="Nuevo">✨ Nuevo</option>
+                  <option value="LOW_STOCK">⚠️ Bajo Stock</option>
+                </select>
+
+                <label style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.84rem; font-weight:600; color:#334155; cursor:pointer;">
+                  <input type="checkbox" id="inv-filter-expiring"
+                    onchange="const tagSel = document.getElementById('inv-filter-tag'); if(tagSel){ tagSel.value = this.checked ? 'Caduca Pronto' : 'ALL'; } Inventory.render();" />
+                  Solo próximos a caducar
+                </label>
+
+                <button type="button" class="btn-pill btn-white" style="padding:0.4rem 0.85rem; font-size:0.8rem;"
+                  onclick="document.getElementById('inv-filter-q').value=''; document.getElementById('inv-filter-cat').value='ALL'; document.getElementById('inv-filter-tag').value='ALL'; document.getElementById('inv-filter-expiring').checked=false; Inventory.render();">
+                  Limpiar filtros
+                </button>
               </div>
             </div>
           </div>
@@ -397,14 +437,13 @@
         </section>
 
         <!-- ==================================================================
-             MÓDULO 3: INVENTARIO > PROVEEDORES (PREDICCIÓN DE COMPRA)
+             MÓDULO 3: PROVEEDORES Y PREDICCIÓN DE REABASTECIMIENTO
              ================================================================== -->
         <section id="view-suppliers" class="view-pane">
           <div class="mint-hero-banner">
             <div class="mint-hero-text">
-              <h2>Proveedores y Predicción de Reabastecimiento</h2>
-              <p>Coteja automáticamente tu stock actual contra la velocidad diaria de ventas y el calendario de visita
-                de cada proveedor.</p>
+              <h2>Proveedores y Sugerencia de Pedido</h2>
+              <p>Compara tu existencia actual contra el ritmo de ventas y el calendario de visita de cada proveedor.</p>
             </div>
             <div class="mint-hero-actions">
               <select id="sup-window-select" class="btn-pill btn-white" onchange="Suppliers.render()">
@@ -412,13 +451,12 @@
                 <option value="14">Análisis: Últimos 14 días</option>
                 <option value="30">Análisis: Últimos 30 días</option>
               </select>
-              <button class="btn-pill btn-black" onclick="Suppliers.openNewSupplierModal()">
+              <button type="button" class="btn-pill btn-black" onclick="Suppliers.openNewSupplierModal()">
                 <i class="ph-bold ph-user-plus"></i> Nuevo Proveedor
               </button>
             </div>
           </div>
 
-          <!-- Tabla Resumen de Proveedores con Botones Pill Verde Menta estilo Sellerbod -->
           <div class="sellerbod-table-card">
             <div
               style="padding:1.1rem 1.25rem; border-bottom:1px solid var(--border-light); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
@@ -442,21 +480,18 @@
             </div>
           </div>
 
-          <!-- Desglose detallado por proveedor -->
           <div id="suppliers-detailed-cards" style="display:flex; flex-direction:column; gap:1.15rem;"></div>
         </section>
 
         <!-- ==================================================================
-             MÓDULO 4: CORTE DE CAJA Y ARQUEO Z
+             MÓDULO 4: CORTE DE CAJA Y ARQUEO
              ================================================================== -->
         <section id="view-corte" class="view-pane">
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:1.25rem;">
-            <!-- Formulario de Arqueo Físico -->
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:1.25rem;">
             <div class="surface-card" style="padding:1.4rem;">
-              <h3 style="font-size:1.12rem; font-weight:800; margin-bottom:0.3rem;">Arqueo y Cierre de Turno (Corte Z)
-              </h3>
+              <h3 style="font-size:1.12rem; font-weight:800; margin-bottom:0.3rem;">Arqueo y Cierre de Turno</h3>
               <p style="font-size:0.83rem; color:var(--text-secondary); margin-bottom:1.15rem;">
-                Verifica el efectivo esperado en gaveta contra el conteo físico e imprime la tirilla térmica de cierre.
+                Verifica el efectivo esperado en caja contra el conteo físico e imprime el comprobante de cierre.
               </p>
 
               <div id="corte-summary-pills"
@@ -487,13 +522,12 @@
                 <strong>$0.00</strong>
               </div>
 
-              <button class="btn-pill btn-blue" style="width:100%; padding:0.9rem; font-size:0.95rem;"
+              <button type="button" class="btn-pill btn-blue" style="width:100%; padding:0.9rem; font-size:0.95rem;"
                 onclick="Corte.submitCorte()">
-                <i class="ph-bold ph-check-circle"></i> Cerrar Corte, Guardar en Servidor e Imprimir
+                <i class="ph-bold ph-check-circle"></i> Cerrar Corte e Imprimir
               </button>
             </div>
 
-            <!-- Historial de Tickets del Turno + Historial de Cortes -->
             <div style="display:flex; flex-direction:column; gap:1.2rem;">
               <div class="sellerbod-table-card" style="margin-bottom:0;">
                 <div
@@ -506,7 +540,7 @@
 
               <div class="sellerbod-table-card" style="margin-bottom:0;">
                 <div style="padding:1rem 1.25rem; border-bottom:1px solid var(--border-light);">
-                  <h3 style="font-size:0.98rem; font-weight:800;">Historial Persistente en <code>cortes.json</code></h3>
+                  <h3 style="font-size:0.98rem; font-weight:800;">Historial de Cortes Realizados</h3>
                 </div>
                 <div id="corte-history-list" style="max-height:220px; overflow-y:auto; padding:0.4rem 1.15rem;"></div>
               </div>
@@ -514,111 +548,56 @@
           </div>
         </section>
 
-        <!-- ==================================================================
-             MÓDULO 5: ESTRUCTURAS JSON & BACKEND EC2 RED HAT (monday-caja.com.mx)
-             ================================================================== -->
-        <section id="view-backend" class="view-pane">
-          <div class="mint-hero-banner">
-            <div class="mint-hero-text">
-              <h2>Persistencia JSON &amp; API Node.js (:4001) en Red Hat</h2>
-              <p>Inspecciona y descarga los archivos JSON reales sincronizados desde tu servidor en
-                <strong>monday-caja.com.mx</strong>.</p>
-            </div>
-            <div class="mint-hero-actions">
-              <button class="btn-pill btn-black" onclick="BackendDocs.downloadActiveJson()">
-                <i class="ph-bold ph-download-simple"></i> Descargar .JSON
-              </button>
-              <button class="btn-pill btn-white" onclick="BackendDocs.copyActiveContent()">
-                <i class="ph-bold ph-copy"></i> Copiar Contenido
-              </button>
-              <button class="btn-pill btn-mint" onclick="BackendDocs.resetDemo()">
-                <i class="ph-bold ph-arrows-clockwise"></i> Sincronizar Servidor
-              </button>
-            </div>
-          </div>
-
-          <div class="surface-card" style="padding:1.25rem; margin-bottom:1.2rem;">
-            <div
-              style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:end; margin-bottom:1rem; padding-bottom:1rem; border-bottom:1px solid var(--border-light);">
-              <div class="field-group" style="flex:1; min-width:250px;">
-                <label class="field-label">Endpoint API REST Node.js (Proxy Nginx -> 127.0.0.1:4001)</label>
-                <input type="text" id="api-endpoint-field" class="field-input" value="/api" />
-              </div>
-              <button class="btn-pill btn-blue" onclick="BackendDocs.saveEndpoint()">
-                <i class="ph-bold ph-plugs-connected"></i> Conectar API
-              </button>
-            </div>
-
-            <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:1rem;">
-              <button class="btn-pill btn-black json-pill-tab"
-                onclick="BackendDocs.selectTab('catalogo_products.json', this)">catalogo_products.json</button>
-              <button class="btn-pill btn-white json-pill-tab"
-                onclick="BackendDocs.selectTab('diccionario_productos.json', this)">diccionario_productos.json</button>
-              <button class="btn-pill btn-white json-pill-tab"
-                onclick="BackendDocs.selectTab('provedores.json', this)">provedores.json</button>
-              <button class="btn-pill btn-white json-pill-tab"
-                onclick="BackendDocs.selectTab('ventas.json', this)">ventas.json</button>
-              <button class="btn-pill btn-white json-pill-tab"
-                onclick="BackendDocs.selectTab('cortes.json', this)">cortes.json</button>
-              <button class="btn-pill btn-mint json-pill-tab" onclick="BackendDocs.selectTab('RHEL_GUIDE', this)">
-                <i class="ph-bold ph-terminal-window"></i> Config Nginx -> Puerto 4001
-              </button>
-            </div>
-
-            <pre id="backend-code-display" class="code-pre"></pre>
-          </div>
-        </section>
-
       </main>
     </div>
   </div>
 
-  <!-- BOTÓN FLOTANTE DE CARRITO EN MÓVIL ESTILO SELL EASE -->
-  <button id="mobile-cart-fab" class="mobile-cart-fab" onclick="POS.toggleMobileDrawer(true)">
+  <!-- BOTÓN FLOTANTE DE CARRITO EN MÓVIL -->
+  <button type="button" id="mobile-cart-fab" class="mobile-cart-fab" onclick="POS.toggleMobileDrawer(true)">
     <span id="mob-fab-items">0 artículos en orden</span>
     <span id="mob-fab-total" class="tabular-nums">$0.00 • Ver Cobro →</span>
   </button>
 
-  <!-- NAVEGACIÓN INFERIOR MÓVIL ESTILO SELL EASE -->
-  <nav class="mobile-bottom-bar">
-    <button class="mob-tab active" data-nav="pos">
-      <i class="ph-bold ph-storefront"></i>
+  <!-- NAVEGACIÓN INFERIOR MÓVIL ESTILO GOOGLE BOTTOM NAVIGATION -->
+  <nav class="mobile-bottom-bar mobile-bottom-nav" aria-label="Navegación principal móvil">
+    <button type="button" class="mob-tab mobile-nav-item active" data-nav="pos">
+      <span class="nav-icon-circle"><i class="ph-bold ph-storefront"></i></span>
       <span>Caja</span>
     </button>
-    <button class="mob-tab" data-nav="inventory">
-      <i class="ph-bold ph-package"></i>
+    <button type="button" class="mob-tab mobile-nav-item" data-nav="inventory">
+      <span class="nav-icon-circle"><i class="ph-bold ph-package"></i></span>
       <span>Inventario</span>
     </button>
-    <button class="mob-tab" onclick="CameraScanner.open('sale')">
-      <i class="ph-bold ph-qr-code" style="color:var(--blue-primary); font-size:1.55rem;"></i>
+    <button type="button" class="mob-tab mobile-nav-item nav-scanner-fab camera-scan-trigger"
+      onclick="CameraScanner.open('sale')" aria-label="Escanear código">
+      <span class="nav-icon-circle"><i class="ph-bold ph-qr-code"></i></span>
       <span>Escanear</span>
     </button>
-    <button class="mob-tab" data-nav="suppliers">
-      <i class="ph-bold ph-truck"></i>
+    <button type="button" class="mob-tab mobile-nav-item" data-nav="suppliers">
+      <span class="nav-icon-circle"><i class="ph-bold ph-truck"></i></span>
       <span>Proveed.</span>
     </button>
-    <button class="mob-tab" data-nav="corte">
-      <i class="ph-bold ph-vault"></i>
+    <button type="button" class="mob-tab mobile-nav-item" data-nav="corte">
+      <span class="nav-icon-circle"><i class="ph-bold ph-vault"></i></span>
       <span>Corte</span>
     </button>
   </nav>
 
   <!-- ========================================================================
-       MODAL 1: ESCÁNER DE CÁMARA OSCURO INMERSIVO ESTILO "SELL EASE"
+       MODAL 1: ESCÁNER DE CÁMARA
        ======================================================================== -->
   <div id="modal-camera-scanner" class="modal-overlay" role="dialog" aria-modal="true"
     aria-labelledby="scanner-title-heading">
     <div class="modal-card scanner-dark-card">
       <div class="modal-head">
         <h3><i class="ph-bold ph-lightning" style="color:var(--blue-primary)"></i> Monday Scanner</h3>
-        <button class="icon-close-btn" onclick="CameraScanner.close()" aria-label="Cerrar escáner"><i
+        <button type="button" class="icon-close-btn" onclick="CameraScanner.close()" aria-label="Cerrar escáner"><i
             class="ph-bold ph-x"></i></button>
       </div>
       <div class="modal-content">
         <div class="sellease-scanner-hero">
           <h4 id="scanner-title-heading">Escanea el Código de Barras</h4>
-          <p id="scanner-status-subtitle">Apunta la cámara al código EAN-13 / EAN-8 / UPC del artículo para lectura
-            instantánea.</p>
+          <p id="scanner-status-subtitle">Apunta la cámara al código de barras del producto para leerlo al instante.</p>
         </div>
 
         <div class="scanner-frame-wrap">
@@ -663,23 +642,23 @@
           <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer; font-weight:600;">
             <input type="checkbox" id="scanner-remote-mode-chk"
               onchange="RemoteLink.setRemoteScannerMode(this.checked)" />
-            Enviar escaneos a PC (Modo Teléfono)
+            Enviar escaneos a la caja (Modo Teléfono)
           </label>
           <div style="display:flex; align-items:center; gap:0.35rem;">
             <input type="text" id="ws-room-input" value="CAJA-01" maxlength="14"
               style="width:86px; padding:0.28rem 0.45rem; border-radius:8px; border:1px solid #475569; background:#0F172A; color:#FFF; font-family:var(--font-mono); font-size:0.76rem; text-transform:uppercase;"
               onchange="RemoteLink.setRoom(this.value)" />
-            <span id="ws-link-badge" class="shoppy-badge badge-expiring">WS • Conectando</span>
+            <span id="ws-link-badge" class="shoppy-badge badge-expiring">Conectando</span>
           </div>
         </div>
-        <!-- Entrada manual o pistola láser USB / Bluetooth -->
+
         <div class="scanner-result-card">
           <div style="display:flex; gap:0.45rem;">
             <input type="text" id="scanner-manual-code" class="field-input"
               style="background:#0F172A; border-color:#334155; color:#FFF; font-family:var(--font-mono);"
-              placeholder="O escribe / dispara código EAN (ej. 750...)..." inputmode="numeric" autocomplete="off"
+              placeholder="O escribe el código de barras..." inputmode="numeric" autocomplete="off"
               onkeydown="if(event.key==='Enter'){event.preventDefault(); CameraScanner.triggerCode(this.value);}" />
-            <button class="btn-pill btn-blue"
+            <button type="button" class="btn-pill btn-blue"
               onclick="CameraScanner.triggerCode(document.getElementById('scanner-manual-code').value)">
               Buscar
             </button>
@@ -690,38 +669,56 @@
   </div>
 
   <!-- ========================================================================
-       MODAL 2: ALTA / EDICIÓN DE PRODUCTO (CONECTADO A METADATA API :4001)
+       MODAL 2: ALTA / EDICIÓN DE PRODUCTO (CON FOTO + AUTO-TAB)
        ======================================================================== -->
   <div id="modal-product-form" class="modal-overlay">
     <div class="modal-card">
       <div class="modal-head">
         <h3 id="prod-modal-heading"><i class="ph-bold ph-package" style="color:var(--blue-primary)"></i> Nuevo Producto
         </h3>
-        <button class="icon-close-btn" onclick="Inventory.closeModal()"><i class="ph-bold ph-x"></i></button>
+        <button type="button" class="icon-close-btn" onclick="Inventory.closeModal()"><i
+            class="ph-bold ph-x"></i></button>
       </div>
       <form id="product-editor-form" onsubmit="Inventory.saveProduct(event)">
         <div class="modal-content">
           <input type="hidden" id="f-prod-id" />
+          <input type="hidden" id="f-prod-image-data" />
 
-          <!-- Estado en vivo de consulta a /api/metadata -->
           <div id="f-meta-status" class="meta-status-banner" hidden></div>
 
+          <!-- Captura de foto con cámara si el producto no tiene imagen -->
+          <div class="form-photo-row"
+            style="display:flex; align-items:center; gap:0.85rem; margin-bottom:0.9rem; padding:0.65rem; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px;">
+            <img id="f-prod-preview" src="img/icono.png" alt="Vista previa del producto"
+              style="width:62px; height:62px; border-radius:12px; object-fit:cover; border:1px solid #CBD5E1; background:#FFF;" />
+            <div style="display:flex; flex-direction:column; gap:0.3rem; flex:1;">
+              <span style="font-size:0.78rem; font-weight:700; color:#334155;">Foto del producto</span>
+              <label for="f-prod-photo-file"
+                style="display:inline-flex; align-items:center; justify-content:center; gap:0.4rem; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; padding:0.42rem 0.8rem; border-radius:10px; font-size:0.8rem; font-weight:600; cursor:pointer; width:fit-content;">
+                <i class="ph-bold ph-camera"></i> Tomar o subir foto
+              </label>
+              <input type="file" id="f-prod-photo-file" accept="image/*" capture="environment" hidden
+                onchange="Inventory.handlePhotoCapture(event)" />
+            </div>
+          </div>
+
           <div class="field-group">
-            <label class="field-label">Código de Barras (EAN / UPC)</label>
+            <label class="field-label">Código de Barras</label>
             <div style="display:flex; gap:0.5rem;">
-              <input type="text" id="f-prod-code" class="field-input"
-                placeholder="Escanea con cámara o escribe código 750..." inputmode="numeric" required
+              <input type="text" id="f-prod-code" class="field-input" data-autotab="1"
+                placeholder="Escanea o escribe el código..." inputmode="numeric" required
                 oninput="Inventory.onBarcodeInput(this.value)" />
-              <button type="button" class="btn-pill btn-black" onclick="CameraScanner.open('form')">
+              <button type="button" class="btn-pill btn-black camera-scan-trigger"
+                onclick="CameraScanner.open('form')">
                 <i class="ph-bold ph-camera"></i> Escanear
               </button>
             </div>
           </div>
 
           <div class="field-group autocomplete-field-wrap">
-            <label class="field-label">Nombre del Producto (Autocompleta Nombre, Foto y Precio MXN)</label>
-            <input type="text" id="f-prod-name" class="field-input"
-              placeholder="Escribe ej. Paketaxo, Coca 600, Gansito, Alpura..." autocomplete="off" required
+            <label class="field-label">Nombre del Producto</label>
+            <input type="text" id="f-prod-name" class="field-input" data-autotab="1"
+              placeholder="Ej. Paketaxo, Coca-Cola 600 ml, Gansito..." autocomplete="off" required
               oninput="Inventory.onNameInput(this.value)" />
             <div id="form-dict-dropdown" class="autocomplete-menu"></div>
           </div>
@@ -729,7 +726,7 @@
           <div class="form-2col">
             <div class="field-group">
               <label class="field-label">Categoría</label>
-              <select id="f-prod-cat" class="field-input" required>
+              <select id="f-prod-cat" class="field-input" data-autotab="1" required>
                 <option value="Frituras">Frituras</option>
                 <option value="Bebidas">Bebidas</option>
                 <option value="Lácteos">Lácteos</option>
@@ -739,31 +736,33 @@
             </div>
             <div class="field-group">
               <label class="field-label">Proveedor</label>
-              <select id="f-prod-sup" class="field-input" required></select>
+              <select id="f-prod-sup" class="field-input" data-autotab="1" required></select>
             </div>
           </div>
 
           <div class="form-2col">
             <div class="field-group">
               <label class="field-label">Precio Venta ($ MXN)</label>
-              <input type="number" id="f-prod-price" class="field-input" step="0.5" min="0.5" placeholder="0.00"
-                required />
+              <input type="number" id="f-prod-price" class="field-input" data-autotab="1" step="0.5" min="0.5"
+                placeholder="0.00" required />
             </div>
             <div class="field-group">
               <label class="field-label">Costo Compra ($ MXN)</label>
-              <input type="number" id="f-prod-cost" class="field-input" step="0.01" min="0" placeholder="0.00"
-                required />
+              <input type="number" id="f-prod-cost" class="field-input" data-autotab="1" step="0.01" min="0"
+                placeholder="0.00" required />
             </div>
           </div>
 
           <div class="form-2col">
             <div class="field-group">
               <label class="field-label">Existencia Actual (Stock)</label>
-              <input type="number" id="f-prod-stock" class="field-input" min="0" value="12" required />
+              <input type="number" id="f-prod-stock" class="field-input" data-autotab="1" min="0" value="12"
+                required />
             </div>
             <div class="field-group">
               <label class="field-label">Stock Mínimo Alerta</label>
-              <input type="number" id="f-prod-minstock" class="field-input" min="1" value="5" required />
+              <input type="number" id="f-prod-minstock" class="field-input" data-autotab="1" min="1" value="5"
+                required />
             </div>
           </div>
 
@@ -772,18 +771,18 @@
               <label class="field-label">Imagen URL o Emoji</label>
               <div style="display:flex; align-items:center; gap:0.5rem;">
                 <div id="f-prod-img-preview"></div>
-                <input type="text" id="f-prod-img" class="field-input" value="📦" placeholder="https://... o 📦"
-                  oninput="Inventory.updateImagePreview(this.value)" />
+                <input type="text" id="f-prod-img" class="field-input" data-autotab="1" value="📦"
+                  placeholder="https://... o 📦" oninput="Inventory.updateImagePreview(this.value)" />
               </div>
             </div>
             <div class="field-group">
               <label class="field-label">Fecha Caducidad (Opcional)</label>
-              <input type="date" id="f-prod-exp" class="field-input" />
+              <input type="date" id="f-prod-exp" class="field-input" data-autotab="1" />
             </div>
           </div>
 
           <div class="field-group">
-            <label class="field-label">Etiquetas de Seguimiento Visual</label>
+            <label class="field-label">Etiquetas Visuales</label>
             <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
               <label class="btn-pill btn-white" style="padding:0.38rem 0.8rem; font-size:0.78rem;">
                 <input type="checkbox" name="f-tag-chk" value="Best Seller" /> 🔥 Best Seller
@@ -799,8 +798,9 @@
         </div>
         <div class="modal-foot">
           <button type="button" class="btn-pill btn-white" onclick="Inventory.closeModal()">Cancelar</button>
-          <button type="submit" class="btn-pill btn-blue"><i class="ph-bold ph-floppy-disk"></i> Guardar en
-            Servidor</button>
+          <button type="submit" id="btn-save-product" class="btn-pill btn-blue" data-autotab="1">
+            <i class="ph-bold ph-floppy-disk"></i> Guardar Producto
+          </button>
         </div>
       </form>
     </div>
@@ -813,7 +813,7 @@
     <div class="modal-card" style="max-width:420px;">
       <div class="modal-head">
         <h3><i class="ph-bold ph-receipt" style="color:var(--blue-primary)"></i> Agregar Venta Manual</h3>
-        <button class="icon-close-btn"
+        <button type="button" class="icon-close-btn"
           onclick="document.getElementById('modal-manual-sale').classList.remove('open')"><i
             class="ph-bold ph-x"></i></button>
       </div>
@@ -851,7 +851,7 @@
     <div class="modal-card" style="max-width:460px;">
       <div class="modal-head">
         <h3><i class="ph-bold ph-truck" style="color:var(--blue-primary)"></i> Registrar Proveedor</h3>
-        <button class="icon-close-btn"
+        <button type="button" class="icon-close-btn"
           onclick="document.getElementById('modal-supplier-form').classList.remove('open')"><i
             class="ph-bold ph-x"></i></button>
       </div>
@@ -859,7 +859,7 @@
         <div class="modal-content">
           <div class="field-group">
             <label class="field-label">Empresa Proveedora</label>
-            <input type="text" id="s-form-name" class="field-input" placeholder="Ej. Gamesa / Marinela" required />
+            <input type="text" id="s-form-name" class="field-input" placeholder="Ej. Marinela / Gamesa" required />
           </div>
           <div class="field-group">
             <label class="field-label">Contacto Preventista / Teléfono</label>
@@ -896,22 +896,103 @@
   </div>
 
   <!-- ========================================================================
-       MODAL 5: VISTA PREVIA TICKET TÉRMICO POS (58mm / 80mm)
+       MODAL 5: VISTA PREVIA TICKET TÉRMICO
        ======================================================================== -->
   <div id="modal-thermal-ticket" class="modal-overlay">
     <div class="modal-card" style="max-width:410px;">
       <div class="modal-head">
-        <h3><i class="ph-bold ph-printer" style="color:var(--emerald-vivid)"></i> Ticket Térmico POS</h3>
-        <button class="icon-close-btn" onclick="ThermalPrinter.close()"><i class="ph-bold ph-x"></i></button>
+        <h3><i class="ph-bold ph-printer" style="color:var(--emerald-vivid)"></i> Ticket de Venta</h3>
+        <button type="button" class="icon-close-btn" onclick="ThermalPrinter.close()"><i
+            class="ph-bold ph-x"></i></button>
       </div>
       <div class="modal-content" style="background:#F1F5F9;">
         <div id="printable-ticket-box" class="thermal-paper"></div>
       </div>
       <div class="modal-foot">
-        <button class="btn-pill btn-white" onclick="ThermalPrinter.close()">Cerrar</button>
-        <button class="btn-pill btn-blue" onclick="window.print()">
-          <i class="ph-bold ph-printer"></i> Imprimir en Térmica
+        <button type="button" class="btn-pill btn-white" onclick="ThermalPrinter.close()">Cerrar</button>
+        <button type="button" class="btn-pill btn-blue" onclick="window.print()">
+          <i class="ph-bold ph-printer"></i> Imprimir Ticket
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 6: INICIO DE TURNO / CAMBIO DE ENCARGADO (ROLES)
+       ======================================================================== -->
+  <div id="modal-auth-login" class="modal-overlay">
+    <div class="modal-card" style="max-width:400px;">
+      <div class="modal-head">
+        <h3><i class="ph-bold ph-user-circle" style="color:var(--blue-primary)"></i> Iniciar Turno</h3>
+        <button type="button" class="icon-close-btn"
+          onclick="document.getElementById('modal-auth-login').classList.remove('open')"><i
+            class="ph-bold ph-x"></i></button>
+      </div>
+      <form onsubmit="AuthRoles.submitLoginForm(event)">
+        <div class="modal-content">
+          <div class="field-group">
+            <label class="field-label">Usuario</label>
+            <input type="text" id="auth-user-input" class="field-input" placeholder="Ej. admin o caja1"
+              autocomplete="username" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label">PIN de Acceso</label>
+            <input type="password" id="auth-pin-input" class="field-input" inputmode="numeric" maxlength="8"
+              placeholder="••••" autocomplete="current-password" required />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-pill btn-white"
+            onclick="document.getElementById('modal-auth-login').classList.remove('open')">Cancelar</button>
+          <button type="submit" class="btn-pill btn-blue">Entrar al Turno</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 7: ADMINISTRACIÓN DE USUARIOS Y ROLES (SOLO ADMINISTRADOR)
+       ======================================================================== -->
+  <div id="modal-users-admin" class="modal-overlay">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-head">
+        <h3><i class="ph-bold ph-users-three" style="color:var(--blue-primary)"></i> Usuarios y Permisos</h3>
+        <button type="button" class="icon-close-btn"
+          onclick="document.getElementById('modal-users-admin').classList.remove('open')"><i
+            class="ph-bold ph-x"></i></button>
+      </div>
+      <div class="modal-content">
+        <form onsubmit="AuthRoles.createUser(event)" style="margin-bottom:1rem; padding-bottom:1rem; border-bottom:1px solid #E2E8F0;">
+          <div class="form-2col">
+            <div class="field-group">
+              <label class="field-label">Nombre Completo</label>
+              <input type="text" id="new-user-name" class="field-input" placeholder="Ej. Ana López" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Usuario</label>
+              <input type="text" id="new-user-username" class="field-input" placeholder="Ej. ana" required />
+            </div>
+          </div>
+          <div class="form-2col">
+            <div class="field-group">
+              <label class="field-label">PIN</label>
+              <input type="password" id="new-user-pin" class="field-input" inputmode="numeric" maxlength="8"
+                placeholder="4 dígitos" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Rol</label>
+              <select id="new-user-role" class="field-input">
+                <option value="clasico">Clásico (Ventas, Alta, Stock y Caducidad)</option>
+                <option value="admin">Administrador (Control Total)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-pill btn-blue" style="width:100%;">
+            <i class="ph-bold ph-user-plus"></i> Agregar Usuario
+          </button>
+        </form>
+
+        <div id="users-admin-list" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
       </div>
     </div>
   </div>
@@ -921,6 +1002,8 @@
 
   <!-- JavaScript en orden de dependencia -->
   <script src="js/core/seed.js"></script>
+  <script src="js/core/auth-roles.js"></script>
+  <script src="js/core/offline-sync.js"></script>
   <script src="js/core/storage.js"></script>
   <script src="js/core/store.js"></script>
   <script src="js/core/ui.js"></script>
@@ -930,7 +1013,6 @@
   <script src="js/modules/suppliers.js"></script>
   <script src="js/modules/corte.js"></script>
   <script src="js/modules/printer.js"></script>
-  <script src="js/modules/backend-docs.js"></script>
   <script src="js/core/remote-links.js"></script>
   <script src="js/core/hid-scanner.js"></script>
   <script src="js/app.js"></script>

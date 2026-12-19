@@ -414,5 +414,57 @@ async lookupBarcodeFromApi(clean) {
     Suppliers.render();
     App.renderKpiStrip();
     UI.toast(`"${nombre}" sincronizado en servidor (:4001)`);
-  }
+  },
+  // 1. Foto desde cámara/archivo comprimida a JPEG ligero
+  handlePhotoCapture(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const max = 320;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressed = canvas.toDataURL('image/jpeg', 0.78);
+        document.getElementById('f-prod-image-data').value = compressed;
+        document.getElementById('f-prod-preview').src = compressed;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  },
+
+  // 2. Auto-Tab al presionar Enter en el alta de producto
+  initAutoTabForm() {
+    const form = document.getElementById('modal-product-form');
+    if (!form) return;
+    form.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const fields = Array.from(form.querySelectorAll('[data-autotab="1"]:not(:disabled)'));
+      const idx = fields.indexOf(e.target);
+      if (idx > -1 && idx < fields.length - 1) {
+        e.preventDefault();
+        fields[idx + 1].focus();
+        if (fields[idx + 1].select) fields[idx + 1].select();
+      }
+    });
+  },
+
+  // 3. Filtro desde el KPI "Caduca Pronto"
+  toggleExpiringKpiFilter() {
+    const chk = document.getElementById('inv-filter-expiring');
+    const card = document.getElementById('kpi-expiring-card');
+    if (!chk) return;
+    chk.checked = !chk.checked;
+    card?.classList.toggle('active-filter', chk.checked);
+    this.render();
+  },
+
+  toggleFiltersPanel() {
+    document.getElementById('inv-filters-drawer')?.classList.toggle('open');
+  },
 };
