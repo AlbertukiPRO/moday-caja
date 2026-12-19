@@ -930,10 +930,12 @@
       </div>
       <form onsubmit="AuthRoles.submitLoginForm(event)">
         <div class="modal-content">
-          <div class="field-group">
-            <label class="field-label">Usuario</label>
-            <input type="text" id="auth-user-input" class="field-input" placeholder="Ej. admin o caja1"
-              autocomplete="username" required />
+         <div class="field-group">
+            <label class="field-label">Selecciona tu Usuario</label>
+            <select id="auth-user-input" class="field-input" required
+              onchange="document.getElementById('auth-pin-input')?.focus()">
+              <option value="">Cargando usuarios...</option>
+            </select>
           </div>
           <div class="field-group">
             <label class="field-label">PIN de Acceso</label>

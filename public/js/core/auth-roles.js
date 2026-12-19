@@ -33,15 +33,38 @@ const AuthRoles = {
     }
   },
 
-  openLoginModal() {
+async openLoginModal() {
     const modal = document.getElementById('modal-auth-login');
     if (!modal) return;
-    const userInput = document.getElementById('auth-user-input');
     const pinInput = document.getElementById('auth-pin-input');
-    if (userInput) userInput.value = this.currentUser?.usuario || '';
     if (pinInput) pinInput.value = '';
     modal.classList.add('open');
-    setTimeout(() => (userInput?.value ? pinInput?.focus() : userInput?.focus()), 80);
+    await this.loadLoginUsers();
+    setTimeout(() => pinInput?.focus(), 80);
+  },
+
+  async loadLoginUsers() {
+    const select = document.getElementById('auth-user-input');
+    if (!select) return;
+    select.innerHTML = '<option value="">Cargando usuarios...</option>';
+
+    try {
+      const res = await fetch('/api/auth/users');
+      const users = await res.json();
+      if (!res.ok || !Array.isArray(users) || users.length === 0) {
+        throw new Error('Sin usuarios');
+      }
+      select.innerHTML = users.map(u => {
+        const rolLabel = u.rol === 'admin' ? 'Admin' : 'Encargado';
+        const selected = this.currentUser?.usuario === u.usuario ? 'selected' : '';
+        return `<option value="${u.usuario}" ${selected}>${u.nombre} (${rolLabel})</option>`;
+      }).join('');
+    } catch {
+      select.innerHTML = `
+        <option value="admin">Administrador (Admin)</option>
+        <option value="caja1">Encargado Turno (Encargado)</option>
+      `;
+    }
   },
 
   async submitLoginForm(event) {
