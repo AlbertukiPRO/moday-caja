@@ -500,7 +500,13 @@ const server = http.createServer(async (req, res) => {
     // ------------------------------------------------------------------------
     // AUTENTICACIÓN, ROLES Y TURNOS (usuarios.json & turnos.json)
     // ------------------------------------------------------------------------
-    if (req.method === 'POST' && pathname === '/api/auth/login') {
+    
+    if (req.method === 'GET' && pathname === '/api/auth/users') {
+      const activos = usuarios.filter(u => u.activo !== false).map(sanitizeUser);
+      return sendJson(res, 200, activos);
+    }
+
+     if (req.method === 'POST' && pathname === '/api/auth/login') {
       const body = await parseBody(req);
       const usr = String(body.usuario || '').trim().toLowerCase();
       const pin = String(body.pin || '').trim();
