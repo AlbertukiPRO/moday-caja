@@ -115,19 +115,18 @@
   <!-- ========================================================================
        OVERLAY DE PANTALLA COMPLETA AL PERDER CONEXIÓN (PASO A MODO LOCAL)
        ======================================================================== -->
-<div id="offline-blocking-overlay" role="alert" aria-live="assertive" style="display:none;">
-  <div style="font-size:3rem;">📡</div>
-  <h2 style="margin:0; font-size:1.5rem;">Sin conexión</h2>
-  <p style="max-width:340px; color:#cbd5e1; margin:0; line-height:1.45;">
-    Activando modo local para que no pierdas tus ventas ni registros. Tus datos se enviarán automáticamente al volver
-    la conexión.
-  </p>
-  <button type="button" class="btn-pill btn-blue"
-    style="padding:0.75rem 1.4rem; font-size:0.9rem; margin-top:0.4rem;"
-    onclick="OfflineSync.dismissOverlay()">
-    Continuar en modo local
-  </button>
-</div>
+  <div id="offline-blocking-overlay" role="alert" aria-live="assertive" style="display:none;">
+    <div style="font-size:3rem;">📡</div>
+    <h2 style="margin:0; font-size:1.5rem;">Sin conexión</h2>
+    <p style="max-width:340px; color:#cbd5e1; margin:0; line-height:1.45;">
+      Activando modo local para que no pierdas tus ventas ni registros. Tus datos se enviarán automáticamente al volver
+      la conexión.
+    </p>
+    <button type="button" class="btn-pill btn-blue" style="padding:0.75rem 1.4rem; font-size:0.9rem; margin-top:0.4rem;"
+      onclick="OfflineSync.dismissOverlay()">
+      Continuar en modo local
+    </button>
+  </div>
 
   <div class="app-shell">
     <!-- ======================================================================
@@ -168,6 +167,9 @@
           <button type="button" class="nav-link admin-only" onclick="AuthRoles.openUsersModal()">
             <span class="nav-link-left"><i class="ph ph-users-three"></i> Usuarios y Roles</span>
           </button>
+          <button type="button" class="nav-link admin-only" onclick="DataSync.openModal()">
+            <span class="nav-link-left"><i class="ph ph-arrows-left-right"></i> Exportar / Importar</span>
+          </button>
         </nav>
       </div>
 
@@ -187,8 +189,7 @@
         <div class="topbar-left" style="flex:1 1 240px; min-width:0;">
           <div class="global-search-pill">
             <i class="ph ph-magnifying-glass search-ico"></i>
-            <input type="text" id="global-pos-search"
-              placeholder="Buscar producto o escanear código..."
+            <input type="text" id="global-pos-search" placeholder="Buscar producto o escanear código..."
               autocomplete="off" />
             <div id="global-search-dropdown" class="autocomplete-menu"></div>
           </div>
@@ -203,8 +204,7 @@
           </div>
 
           <button type="button" class="btn-pill btn-white camera-scan-trigger"
-            style="padding:0.45rem 0.85rem; font-size:0.8rem;"
-            onclick="Inventory.openModal(true)">
+            style="padding:0.45rem 0.85rem; font-size:0.8rem;" onclick="Inventory.openModal(true)">
             <i class="ph-bold ph-camera-plus"></i> Alta Escáner
           </button>
 
@@ -331,8 +331,8 @@
                       onclick="POS.setViewMode('grid')" title="Vista Cuadrícula">
                       <i class="ph-bold ph-squares-four"></i>
                     </button>
-                    <button type="button" class="view-toggle-btn" id="btn-pos-list"
-                      onclick="POS.setViewMode('list')" title="Vista Lista">
+                    <button type="button" class="view-toggle-btn" id="btn-pos-list" onclick="POS.setViewMode('list')"
+                      title="Vista Lista">
                       <i class="ph-bold ph-rows"></i>
                     </button>
                   </div>
@@ -372,12 +372,10 @@
               <div class="inv-search-wrap">
                 <i class="ph ph-magnifying-glass"
                   style="position:absolute; left:14px; color:#64748b; font-size:1.1rem; pointer-events:none;"></i>
-                <input type="search" id="inv-filter-q"
-                  placeholder="Buscar producto por nombre, código o proveedor..."
+                <input type="search" id="inv-filter-q" placeholder="Buscar producto por nombre, código o proveedor..."
                   oninput="Inventory.render()" />
-                <button type="button" id="btn-inv-filters" class="btn-filter-settings"
-                  title="Mostrar u ocultar filtros" aria-label="Filtros"
-                  onclick="Inventory.toggleFiltersPanel()">
+                <button type="button" id="btn-inv-filters" class="btn-filter-settings" title="Mostrar u ocultar filtros"
+                  aria-label="Filtros" onclick="Inventory.toggleFiltersPanel()">
                   <i class="ph-bold ph-sliders-horizontal" style="font-size:1.2rem;"></i>
                 </button>
               </div>
@@ -419,7 +417,8 @@
                   <option value="LOW_STOCK">⚠️ Bajo Stock</option>
                 </select>
 
-                <label style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.84rem; font-weight:600; color:#334155; cursor:pointer;">
+                <label
+                  style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.84rem; font-weight:600; color:#334155; cursor:pointer;">
                   <input type="checkbox" id="inv-filter-expiring"
                     onchange="const tagSel = document.getElementById('inv-filter-tag'); if(tagSel){ tagSel.value = this.checked ? 'Caduca Pronto' : 'ALL'; } Inventory.render();" />
                   Solo próximos a caducar
@@ -708,8 +707,7 @@
               <input type="text" id="f-prod-code" class="field-input" data-autotab="1"
                 placeholder="Escanea o escribe el código..." inputmode="numeric" required
                 oninput="Inventory.onBarcodeInput(this.value)" />
-              <button type="button" class="btn-pill btn-black camera-scan-trigger"
-                onclick="CameraScanner.open('form')">
+              <button type="button" class="btn-pill btn-black camera-scan-trigger" onclick="CameraScanner.open('form')">
                 <i class="ph-bold ph-camera"></i> Escanear
               </button>
             </div>
@@ -756,8 +754,7 @@
           <div class="form-2col">
             <div class="field-group">
               <label class="field-label">Existencia Actual (Stock)</label>
-              <input type="number" id="f-prod-stock" class="field-input" data-autotab="1" min="0" value="12"
-                required />
+              <input type="number" id="f-prod-stock" class="field-input" data-autotab="1" min="0" value="12" required />
             </div>
             <div class="field-group">
               <label class="field-label">Stock Mínimo Alerta</label>
@@ -930,7 +927,7 @@
       </div>
       <form onsubmit="AuthRoles.submitLoginForm(event)">
         <div class="modal-content">
-         <div class="field-group">
+          <div class="field-group">
             <label class="field-label">Selecciona tu Usuario</label>
             <select id="auth-user-input" class="field-input" required
               onchange="document.getElementById('auth-pin-input')?.focus()">
@@ -964,7 +961,8 @@
             class="ph-bold ph-x"></i></button>
       </div>
       <div class="modal-content">
-        <form onsubmit="AuthRoles.createUser(event)" style="margin-bottom:1rem; padding-bottom:1rem; border-bottom:1px solid #E2E8F0;">
+        <form onsubmit="AuthRoles.createUser(event)"
+          style="margin-bottom:1rem; padding-bottom:1rem; border-bottom:1px solid #E2E8F0;">
           <div class="form-2col">
             <div class="field-group">
               <label class="field-label">Nombre Completo</label>
@@ -999,6 +997,49 @@
     </div>
   </div>
 
+  <!-- MODAL 8: EXPORTAR E IMPORTAR CATÁLOGOS (.JSON) -->
+<div id="modal-data-sync" class="modal-overlay" style="z-index:1250;">
+  <div class="modal-card" style="max-width:480px;">
+    <div class="modal-head">
+      <h3><i class="ph-bold ph-arrows-left-right" style="color:var(--blue-primary)"></i> Sincronizar Catálogos</h3>
+      <button type="button" class="icon-close-btn"
+        onclick="document.getElementById('modal-data-sync').classList.remove('open')">
+        <i class="ph-bold ph-x"></i>
+      </button>
+    </div>
+    <div class="modal-content" style="display:flex; flex-direction:column; gap:1rem;">
+      <div style="padding:0.9rem; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px;">
+        <h4 style="margin:0 0 0.35rem; font-size:0.95rem;">1. Exportar datos actuales</h4>
+        <p style="margin:0 0 0.75rem; font-size:0.82rem; color:#64748B;">
+          Descarga un solo archivo con tus productos, proveedores y usuarios para pasarlo a otra computadora.
+        </p>
+        <button type="button" class="btn-pill btn-blue" style="width:100%;" onclick="DataSync.exportAll()">
+          <i class="ph-bold ph-download-simple"></i> Descargar Respaldo (.json)
+        </button>
+      </div>
+
+      <div style="padding:0.9rem; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px;">
+        <h4 style="margin:0 0 0.35rem; font-size:0.95rem;">2. Importar archivo .json</h4>
+        <p style="margin:0 0 0.75rem; font-size:0.82rem; color:#64748B;">
+          Acepta el respaldo completo o archivos individuales (<code>catalogo_products.json</code>, <code>provedores.json</code>, <code>usuarios.json</code>).
+        </p>
+        <div class="field-group" style="margin-bottom:0.75rem;">
+          <label class="field-label">Modo de importación</label>
+          <select id="sync-import-mode" class="field-input">
+            <option value="merge">Fusionar (agrega nuevos y actualiza existentes)</option>
+            <option value="replace">Reemplazar catálogo completo</option>
+          </select>
+        </div>
+        <input type="file" id="sync-import-file" accept=".json,application/json" class="field-input"
+          style="padding:0.45rem; margin-bottom:0.75rem;" />
+        <button type="button" class="btn-pill btn-black" style="width:100%;" onclick="DataSync.importFile()">
+          <i class="ph-bold ph-upload-simple"></i> Importar y Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
   <!-- CONTENEDOR DE NOTIFICACIONES TOAST -->
   <div id="toast-stack" class="toast-stack"></div>
 
@@ -1017,6 +1058,7 @@
   <script src="js/modules/printer.js"></script>
   <script src="js/core/remote-links.js"></script>
   <script src="js/core/hid-scanner.js"></script>
+  <script src="js/core/data-sync.js"></script>
   <script src="js/app.js"></script>
 </body>
 

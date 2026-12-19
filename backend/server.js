@@ -16,7 +16,8 @@ const FILES = {
   cortes: path.join(DATA_DIR, 'cortes.json'),
   usuarios: path.join(DATA_DIR, 'usuarios.json'),
   turnos: path.join(DATA_DIR, 'turnos.json'),
-  rawSearch: path.join(DATA_DIR, 'search.json')
+  rawSearch: path.join(DATA_DIR, 'search.json'),
+  auditoria: path.join(DATA_DIR, 'auditoria.json')
 };
 
 const MIME_TYPES = {
@@ -30,8 +31,22 @@ const MIME_TYPES = {
   '.webp': 'image/webp',
   '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf'
 };
+
+const CAMPOS_AUDITORIA_PROD = [
+  'nombre',
+  'precio',
+  'costo',
+  'stock',
+  'stockMin',
+  'caducidad',
+  'categoria',
+  'proveedorNombre'
+];
 
 // Solo se crea provedores.json base si el archivo aún no existe en el servidor
 const PROVEEDORES_INICIALES = [
@@ -104,6 +119,7 @@ let ventas = [];
 let cortes = [];
 let usuarios = [];
 let turnos = [];
+let auditoria = [];
 const indicePorCodigo = new Map();
 
 function resolverProveedor(brand = '', name = '') {
@@ -249,14 +265,15 @@ function cargarTodoDeDisco() {
   cortes = readJsonSafe(FILES.cortes, []);
   usuarios = readJsonSafe(FILES.usuarios, USUARIOS_INICIALES);
   turnos = readJsonSafe(FILES.turnos, []);
+  auditoria = readJsonSafe(FILES.auditoria, []);
   reconstruirIndiceRAM();
-  console.log(`[Monday-Caja ${PORT}] Listo: ${productos.length} productos | ${usuarios.length} usuarios | ${indicePorCodigo.size} metadatos en RAM.`);
+  console.log(`[Monday-Caja ${PORT}] Listo: ${productos.length} productos | ${usuarios.length} usuarios | ${auditoria.length} eventos auditoría | ${indicePorCodigo.size} metadatos en RAM.`);
 }
 
 cargarTodoDeDisco();
 
 function getRequestUser(req) {
-  const userId = String(req.headers['x-user-id'] || '').trim();
+  const userId = String(req?.headers?.['x-user-id'] || '').trim();
   if (!userId) return null;
   return usuarios.find(u => u.id === userId && u.activo !== false) || null;
 }
@@ -270,6 +287,45 @@ function sanitizeUser(u) {
     rol: u.rol,
     activo: u.activo !== false
   };
+}
+
+function calcularCambios(antes = {}, despues = {}, campos = []) {
+  const diff = {};
+  for (const campo of campos) {
+    const vAntes = antes[campo] ?? '';
+    const vDespues = despues[campo] ?? '';
+    if (String(vAntes) !== String(vDespues)) {
+      diff[campo] = { antes: vAntes, despues: vDespues };
+    }
+  }
+  return Object.keys(diff).length ? diff : null;
+}
+
+async function registrarAuditoria(req, { accion, entidad, entidadId = '', detalle = '', cambios = null }) {
+  const actor = getRequestUser(req);
+  const registro = {
+    id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    fechaHora: new Date().toISOString(),
+    usuarioId: actor ? actor.id : 'sistema',
+    usuarioNombre: actor ? actor.nombre : 'Sin sesión / Sistema',
+    usuarioRol: actor ? actor.rol : 'sistema',
+    accion,
+    entidad,
+    entidadId: String(entidadId || ''),
+    detalle,
+    cambios
+  };
+  auditoria.push(registro);
+  if (auditoria.length > 10000) auditoria = auditoria.slice(-10000);
+  await writeJsonAtomic(FILES.auditoria, auditoria);
+}
+
+function describirVenta(venta = {}) {
+  const cantArts = Array.isArray(venta.items)
+    ? venta.items.reduce((s, i) => s + (Number(i.qty || i.cantidad) || 1), 0)
+    : 0;
+  const metodo = venta.metodoPago || venta.metodo || venta.paymentMethod || 'Efectivo';
+  return `Venta ${venta.folio || venta.id || ''} por $${Number(venta.total || 0).toFixed(2)} (${cantArts} arts. • ${metodo})`.trim();
 }
 
 function aplicarPermisosProductoClasico(existing, incoming) {
@@ -493,20 +549,20 @@ const server = http.createServer(async (req, res) => {
         proveedores: proveedores.length,
         ventas: ventas.length,
         cortes: cortes.length,
-        usuarios: usuarios.length
+        usuarios: usuarios.length,
+        auditoria: auditoria.length
       });
     }
 
     // ------------------------------------------------------------------------
     // AUTENTICACIÓN, ROLES Y TURNOS (usuarios.json & turnos.json)
     // ------------------------------------------------------------------------
-    
     if (req.method === 'GET' && pathname === '/api/auth/users') {
       const activos = usuarios.filter(u => u.activo !== false).map(sanitizeUser);
       return sendJson(res, 200, activos);
     }
 
-     if (req.method === 'POST' && pathname === '/api/auth/login') {
+    if (req.method === 'POST' && pathname === '/api/auth/login') {
       const body = await parseBody(req);
       const usr = String(body.usuario || '').trim().toLowerCase();
       const pin = String(body.pin || '').trim();
@@ -527,6 +583,11 @@ const server = http.createServer(async (req, res) => {
       };
       turnos.push(nuevoTurno);
       await writeJsonAtomic(FILES.turnos, turnos);
+
+      await registrarAuditoria(
+        { headers: { 'x-user-id': found.id } },
+        { accion: 'LOGIN', entidad: 'turno', entidadId: nuevoTurno.id, detalle: `Inicio de turno (${found.rol})` }
+      );
 
       return sendJson(res, 200, {
         ok: true,
@@ -581,6 +642,12 @@ const server = http.createServer(async (req, res) => {
         };
         usuarios.push(nuevo);
         await writeJsonAtomic(FILES.usuarios, usuarios);
+        await registrarAuditoria(req, {
+          accion: 'ALTA',
+          entidad: 'usuario',
+          entidadId: nuevo.id,
+          detalle: `Creó usuario "${nuevo.nombre}" (@${nuevo.usuario} • ${nuevo.rol})`
+        });
         return sendJson(res, 201, { ok: true, user: sanitizeUser(nuevo) });
       }
     }
@@ -596,11 +663,19 @@ const server = http.createServer(async (req, res) => {
 
       if (req.method === 'PUT') {
         const body = await parseBody(req);
+        const antes = { ...usuarios[idx] };
         if (body.nombre) usuarios[idx].nombre = String(body.nombre).trim();
         if (body.pin) usuarios[idx].pin = String(body.pin).trim();
         if (body.rol === 'admin' || body.rol === 'clasico') usuarios[idx].rol = body.rol;
         if (typeof body.activo === 'boolean') usuarios[idx].activo = body.activo;
         await writeJsonAtomic(FILES.usuarios, usuarios);
+        await registrarAuditoria(req, {
+          accion: 'MODIFICACION',
+          entidad: 'usuario',
+          entidadId: targetId,
+          detalle: `Modificó usuario @${usuarios[idx].usuario}`,
+          cambios: calcularCambios(antes, usuarios[idx], ['nombre', 'rol', 'activo'])
+        });
         return sendJson(res, 200, { ok: true, user: sanitizeUser(usuarios[idx]) });
       }
 
@@ -609,10 +684,40 @@ const server = http.createServer(async (req, res) => {
         if (usuarios[idx].rol === 'admin' && adminsRestantes.length === 0) {
           return sendJson(res, 400, { ok: false, error: 'Debe existir al menos un administrador activo' });
         }
+        const eliminado = usuarios[idx];
         usuarios.splice(idx, 1);
         await writeJsonAtomic(FILES.usuarios, usuarios);
+        await registrarAuditoria(req, {
+          accion: 'ELIMINACION',
+          entidad: 'usuario',
+          entidadId: targetId,
+          detalle: `Eliminó usuario "${eliminado.nombre}" (@${eliminado.usuario})`
+        });
         return sendJson(res, 200, { ok: true, usuarios: usuarios.map(sanitizeUser) });
       }
+    }
+
+    // ------------------------------------------------------------------------
+    // CONSULTA DE BITÁCORA DE AUDITORÍA (SOLO ADMINISTRADOR)
+    // ------------------------------------------------------------------------
+    if (req.method === 'GET' && pathname === '/api/auditoria') {
+      const actor = getRequestUser(req);
+      if (!actor || actor.rol !== 'admin') {
+        return sendJson(res, 403, { ok: false, error: 'Solo un administrador puede consultar la auditoría' });
+      }
+      const accionF = (urlObj.searchParams.get('accion') || '').trim().toUpperCase();
+      const q = (urlObj.searchParams.get('q') || '').trim().toLowerCase();
+      const fecha = (urlObj.searchParams.get('fecha') || '').trim();
+
+      let lista = [...auditoria].reverse();
+      if (accionF && accionF !== 'ALL') lista = lista.filter(a => a.accion === accionF);
+      if (fecha) lista = lista.filter(a => String(a.fechaHora).startsWith(fecha));
+      if (q) {
+        lista = lista.filter(a =>
+          `${a.usuarioNombre} ${a.accion} ${a.entidad} ${a.detalle} ${a.entidadId}`.toLowerCase().includes(q)
+        );
+      }
+      return sendJson(res, 200, lista.slice(0, 300));
     }
 
     // ------------------------------------------------------------------------
@@ -708,7 +813,7 @@ const server = http.createServer(async (req, res) => {
     // ENDPOINTS CRUD COMPATIBLES CON StorageAPI.sync() DEL FRONTEND
     // ------------------------------------------------------------------------
 
-    // 1. PRODUCTOS (catalogo_products.json) — con reglas por rol
+    // 1. PRODUCTOS (catalogo_products.json) — con reglas por rol y auditoría
     if (pathname === '/api/productos') {
       if (req.method === 'GET') return sendJson(res, 200, productos);
 
@@ -718,41 +823,128 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST') {
         const p = await parseBody(req);
         const idx = productos.findIndex(x => x.id === p.id || (p.codigo && x.codigo === p.codigo));
+
         if (idx >= 0) {
-          productos[idx] = esClasico
+          const antes = { ...productos[idx] };
+          const despues = esClasico
             ? aplicarPermisosProductoClasico(productos[idx], p)
             : { ...productos[idx], ...p };
-        } else {
-          productos.push(p);
+          productos[idx] = despues;
+          await writeJsonAtomic(FILES.productos, productos);
+          await aprenderEnDiccionario([despues]);
+          reconstruirIndiceRAM();
+
+          const cambios = calcularCambios(antes, despues, CAMPOS_AUDITORIA_PROD);
+          if (cambios) {
+            await registrarAuditoria(req, {
+              accion: 'MODIFICACION',
+              entidad: 'producto',
+              entidadId: despues.id || despues.codigo,
+              detalle: `Modificó "${despues.nombre}"`,
+              cambios
+            });
+          }
+          return sendJson(res, 201, despues);
         }
+
+        productos.push(p);
         await writeJsonAtomic(FILES.productos, productos);
-        await aprenderEnDiccionario([productos[idx >= 0 ? idx : productos.length - 1]]);
+        await aprenderEnDiccionario([p]);
         reconstruirIndiceRAM();
-        return sendJson(res, 201, productos[idx >= 0 ? idx : productos.length - 1]);
+        await registrarAuditoria(req, {
+          accion: 'ALTA',
+          entidad: 'producto',
+          entidadId: p.id || p.codigo,
+          detalle: `Agregó "${p.nombre}" ($${p.precio} | Stock: ${p.stock})`
+        });
+        return sendJson(res, 201, p);
       }
 
       if (req.method === 'PUT') {
         const arr = await parseBody(req);
         if (!Array.isArray(arr)) return sendJson(res, 400, { error: 'Se esperaba un Array' });
 
-        if (esClasico) {
-          // Usuario clásico: no puede eliminar productos ni cambiar precios/costos de existentes
-          const incomingById = new Map(arr.map(item => [item.id, item]));
-          const actualizados = productos.map(existing => {
-            const nextItem = incomingById.get(existing.id);
-            return nextItem ? aplicarPermisosProductoClasico(existing, nextItem) : existing;
-          });
-          const existingIds = new Set(productos.map(p => p.id));
-          for (const item of arr) {
-            if (!existingIds.has(item.id)) actualizados.push(item);
+        const prevMap = new Map(productos.map(x => [x.id, x]));
+        const nextMap = new Map(arr.map(x => [x.id, x]));
+        const eventosPendientes = [];
+
+        if (!esClasico) {
+          for (const [id, oldP] of prevMap.entries()) {
+            if (!nextMap.has(id)) {
+              eventosPendientes.push({
+                accion: 'ELIMINACION',
+                entidad: 'producto',
+                entidadId: id,
+                detalle: `Eliminó "${oldP.nombre}" (Código: ${oldP.codigo}, Precio: $${oldP.precio}, Stock: ${oldP.stock})`
+              });
+            }
           }
-          productos = actualizados;
-        } else {
-          productos = arr;
         }
 
+        let nuevosProductos;
+        if (esClasico) {
+          const actualizados = productos.map(existing => {
+            const nextItem = nextMap.get(existing.id);
+            if (!nextItem) return existing;
+            const merged = aplicarPermisosProductoClasico(existing, nextItem);
+            const cambios = calcularCambios(existing, merged, CAMPOS_AUDITORIA_PROD);
+            if (cambios) {
+              eventosPendientes.push({
+                accion: 'MODIFICACION',
+                entidad: 'producto',
+                entidadId: merged.id,
+                detalle: `Modificó "${merged.nombre}"`,
+                cambios
+              });
+            }
+            return merged;
+          });
+          for (const item of arr) {
+            if (!prevMap.has(item.id)) {
+              actualizados.push(item);
+              eventosPendientes.push({
+                accion: 'ALTA',
+                entidad: 'producto',
+                entidadId: item.id || item.codigo,
+                detalle: `Agregó "${item.nombre}" ($${item.precio} | Stock: ${item.stock})`
+              });
+            }
+          }
+          nuevosProductos = actualizados;
+        } else {
+          for (const item of arr) {
+            const oldP = prevMap.get(item.id);
+            if (!oldP) {
+              eventosPendientes.push({
+                accion: 'ALTA',
+                entidad: 'producto',
+                entidadId: item.id || item.codigo,
+                detalle: `Agregó "${item.nombre}" ($${item.precio} | Stock: ${item.stock})`
+              });
+            } else {
+              const cambios = calcularCambios(oldP, item, CAMPOS_AUDITORIA_PROD);
+              if (cambios) {
+                eventosPendientes.push({
+                  accion: 'MODIFICACION',
+                  entidad: 'producto',
+                  entidadId: item.id,
+                  detalle: `Modificó "${item.nombre}"`,
+                  cambios
+                });
+              }
+            }
+          }
+          nuevosProductos = arr;
+        }
+
+        productos = nuevosProductos;
         await writeJsonAtomic(FILES.productos, productos);
         reconstruirIndiceRAM();
+
+        for (const ev of eventosPendientes) {
+          await registrarAuditoria(req, ev);
+        }
+
         return sendJson(res, 200, productos);
       }
     }
@@ -767,22 +959,45 @@ const server = http.createServer(async (req, res) => {
         const idx = productos.findIndex(p => p.id === idOrCode || p.codigo === idOrCode);
         if (idx < 0) return sendJson(res, 404, { ok: false, error: 'Producto no encontrado' });
 
-        productos[idx] = (actor && actor.rol === 'clasico')
+        const antes = { ...productos[idx] };
+        const despues = (actor && actor.rol === 'clasico')
           ? aplicarPermisosProductoClasico(productos[idx], body)
           : { ...productos[idx], ...body };
+        productos[idx] = despues;
 
         await writeJsonAtomic(FILES.productos, productos);
         reconstruirIndiceRAM();
-        return sendJson(res, 200, productos[idx]);
+
+        const cambios = calcularCambios(antes, despues, CAMPOS_AUDITORIA_PROD);
+        if (cambios) {
+          await registrarAuditoria(req, {
+            accion: 'MODIFICACION',
+            entidad: 'producto',
+            entidadId: despues.id || despues.codigo,
+            detalle: `Modificó "${despues.nombre}"`,
+            cambios
+          });
+        }
+        return sendJson(res, 200, despues);
       }
 
       if (req.method === 'DELETE') {
         if (actor && actor.rol !== 'admin') {
           return sendJson(res, 403, { ok: false, error: 'No tienes permisos para eliminar productos' });
         }
+        const eliminado = productos.find(p => p.id === idOrCode || p.codigo === idOrCode);
         productos = productos.filter(p => p.id !== idOrCode && p.codigo !== idOrCode);
         await writeJsonAtomic(FILES.productos, productos);
         reconstruirIndiceRAM();
+
+        if (eliminado) {
+          await registrarAuditoria(req, {
+            accion: 'ELIMINACION',
+            entidad: 'producto',
+            entidadId: eliminado.id || eliminado.codigo,
+            detalle: `Eliminó "${eliminado.nombre}" (Código: ${eliminado.codigo}, Precio: $${eliminado.precio}, Stock: ${eliminado.stock})`
+          });
+        }
         return sendJson(res, 200, productos);
       }
     }
@@ -815,6 +1030,12 @@ const server = http.createServer(async (req, res) => {
         const sup = await parseBody(req);
         proveedores.push(sup);
         await writeJsonAtomic(FILES.proveedores, proveedores);
+        await registrarAuditoria(req, {
+          accion: 'ALTA',
+          entidad: 'proveedor',
+          entidadId: sup.id || sup.nombre,
+          detalle: `Registró proveedor "${sup.nombre}"`
+        });
         return sendJson(res, 201, sup);
       }
 
@@ -827,7 +1048,7 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    // 4. VENTAS (ventas.json)
+    // 4. VENTAS (ventas.json) — con registro en auditoría
     if (pathname === '/api/ventas') {
       if (req.method === 'GET') return sendJson(res, 200, ventas);
 
@@ -835,19 +1056,35 @@ const server = http.createServer(async (req, res) => {
         const venta = await parseBody(req);
         ventas.push(venta);
         await writeJsonAtomic(FILES.ventas, ventas);
+        await registrarAuditoria(req, {
+          accion: 'VENTA',
+          entidad: 'venta',
+          entidadId: venta.folio || venta.id || '',
+          detalle: describirVenta(venta)
+        });
         return sendJson(res, 201, venta);
       }
 
       if (req.method === 'PUT') {
         const arr = await parseBody(req);
         if (!Array.isArray(arr)) return sendJson(res, 400, { error: 'Se esperaba un Array' });
+        const existentes = new Set(ventas.map(v => v.id || v.folio));
+        const nuevas = arr.filter(v => !existentes.has(v.id || v.folio));
         ventas = arr;
         await writeJsonAtomic(FILES.ventas, ventas);
+        for (const v of nuevas) {
+          await registrarAuditoria(req, {
+            accion: 'VENTA',
+            entidad: 'venta',
+            entidadId: v.folio || v.id || '',
+            detalle: describirVenta(v)
+          });
+        }
         return sendJson(res, 200, ventas);
       }
     }
 
-    // 5. CORTES DE CAJA (cortes.json)
+    // 5. CORTES DE CAJA (cortes.json) — con registro en auditoría
     if (pathname === '/api/cortes') {
       if (req.method === 'GET') return sendJson(res, 200, cortes);
 
@@ -855,16 +1092,161 @@ const server = http.createServer(async (req, res) => {
         const corte = await parseBody(req);
         cortes.push(corte);
         await writeJsonAtomic(FILES.cortes, cortes);
+        await registrarAuditoria(req, {
+          accion: 'CORTE',
+          entidad: 'corte',
+          entidadId: corte.id || corte.fecha || '',
+          detalle: `Cierre de caja (Total: $${Number(corte.totalVentas || corte.total || 0).toFixed(2)})`
+        });
         return sendJson(res, 201, corte);
       }
 
       if (req.method === 'PUT') {
         const arr = await parseBody(req);
         if (!Array.isArray(arr)) return sendJson(res, 400, { error: 'Se esperaba un Array' });
+        const existentes = new Set(cortes.map(c => c.id || c.fecha));
+        const nuevos = arr.filter(c => !existentes.has(c.id || c.fecha));
         cortes = arr;
         await writeJsonAtomic(FILES.cortes, cortes);
+        for (const c of nuevos) {
+          await registrarAuditoria(req, {
+            accion: 'CORTE',
+            entidad: 'corte',
+            entidadId: c.id || c.fecha || '',
+            detalle: `Cierre de caja (Total: $${Number(c.totalVentas || c.total || 0).toFixed(2)})`
+          });
+        }
         return sendJson(res, 200, cortes);
       }
+    }
+
+    // ------------------------------------------------------------------------
+    // EXPORTAR E IMPORTAR CATÁLOGOS (.JSON) — SINCRONIZACIÓN MANUAL OFFLINE
+    // ------------------------------------------------------------------------
+    if (req.method === 'GET' && pathname === '/api/sync/export') {
+      const actor = getRequestUser(req);
+      if (actor && actor.rol !== 'admin') {
+        return sendJson(res, 403, { ok: false, error: 'Solo un administrador puede exportar respaldos' });
+      }
+      return sendJson(res, 200, {
+        tipo: 'monday-caja-backup',
+        exportadoEn: new Date().toISOString(),
+        productos,
+        proveedores,
+        usuarios,
+        diccionario,
+        ventas,
+        cortes,
+        auditoria
+      });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/sync/import') {
+      const actor = getRequestUser(req);
+      if (actor && actor.rol !== 'admin') {
+        return sendJson(res, 403, { ok: false, error: 'Solo un administrador puede importar catálogos' });
+      }
+
+      const body = await parseBody(req);
+      const mode = body.mode === 'replace' ? 'replace' : 'merge';
+      const payload = body.payload;
+
+      if (!payload) {
+        return sendJson(res, 400, { ok: false, error: 'Archivo JSON vacío o inválido' });
+      }
+
+      // Respaldo de seguridad automático antes de aplicar cambios
+      const backupDir = path.join(DATA_DIR, 'backups');
+      if (!fs.existsSync(backupDir)) fs.mkdirSync(backupDir, { recursive: true });
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      await writeJsonAtomic(path.join(backupDir, `auto-backup-${stamp}.json`), {
+        productos, proveedores, usuarios, ventas, cortes, auditoria
+      });
+
+      const resumen = {
+        productos: 0,
+        proveedores: 0,
+        usuarios: 0,
+        diccionario: 0,
+        ventas: 0,
+        cortes: 0,
+        auditoria: 0
+      };
+
+      const mergeByKey = (actualArr, nuevoArr, keyFn) => {
+        if (mode === 'replace') return nuevoArr;
+        const map = new Map();
+        for (const item of actualArr) map.set(keyFn(item), item);
+        for (const item of nuevoArr) {
+          const k = keyFn(item);
+          if (!k) continue;
+          const prev = map.get(k);
+          map.set(k, prev ? { ...prev, ...item } : item);
+        }
+        return Array.from(map.values());
+      };
+
+      let incoming = {};
+      if (Array.isArray(payload) && payload.length > 0) {
+        const sample = payload[0];
+        if ('pin' in sample && 'rol' in sample) incoming.usuarios = payload;
+        else if ('diasVisita' in sample) incoming.proveedores = payload;
+        else if ('codigo' in sample || 'precio' in sample) incoming.productos = payload;
+        else return sendJson(res, 400, { ok: false, error: 'No se reconoció el formato del JSON' });
+      } else if (typeof payload === 'object') {
+        incoming = payload;
+      }
+
+      if (Array.isArray(incoming.proveedores)) {
+        proveedores = mergeByKey(proveedores, incoming.proveedores, x => x.id || x.nombre);
+        await writeJsonAtomic(FILES.proveedores, proveedores);
+        resumen.proveedores = incoming.proveedores.length;
+      }
+
+      if (Array.isArray(incoming.productos)) {
+        productos = mergeByKey(productos, incoming.productos, x => String(x.codigo || x.id || '').trim());
+        await writeJsonAtomic(FILES.productos, productos);
+        resumen.productos = incoming.productos.length;
+      }
+
+      if (Array.isArray(incoming.usuarios)) {
+        usuarios = mergeByKey(usuarios, incoming.usuarios, x => String(x.usuario || x.id || '').trim().toLowerCase());
+        await writeJsonAtomic(FILES.usuarios, usuarios);
+        resumen.usuarios = incoming.usuarios.length;
+      }
+
+      if (Array.isArray(incoming.diccionario)) {
+        diccionario = mergeByKey(diccionario, incoming.diccionario, x => String(x.codigo || '').trim());
+        await writeJsonAtomic(FILES.diccionario, diccionario);
+        resumen.diccionario = incoming.diccionario.length;
+      }
+
+      if (Array.isArray(incoming.ventas)) {
+        ventas = mergeByKey(ventas, incoming.ventas, x => x.id || x.folio);
+        await writeJsonAtomic(FILES.ventas, ventas);
+        resumen.ventas = incoming.ventas.length;
+      }
+
+      if (Array.isArray(incoming.cortes)) {
+        cortes = mergeByKey(cortes, incoming.cortes, x => x.id || x.fecha);
+        await writeJsonAtomic(FILES.cortes, cortes);
+        resumen.cortes = incoming.cortes.length;
+      }
+
+      if (Array.isArray(incoming.auditoria)) {
+        auditoria = mergeByKey(auditoria, incoming.auditoria, x => x.id);
+        await writeJsonAtomic(FILES.auditoria, auditoria);
+        resumen.auditoria = incoming.auditoria.length;
+      }
+
+      reconstruirIndiceRAM();
+      await registrarAuditoria(req, {
+        accion: 'IMPORTACION',
+        entidad: 'sistema',
+        detalle: `Importación (${mode}): ${resumen.productos} prod., ${resumen.proveedores} prov., ${resumen.usuarios} usr., ${resumen.ventas} ventas`
+      });
+
+      return sendJson(res, 200, { ok: true, mode, resumen });
     }
 
     // 6. ARCHIVOS ESTÁTICOS PARA AMBIENTE LOCAL (PC SIN INTERNET)
