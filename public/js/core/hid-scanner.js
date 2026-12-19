@@ -4,21 +4,25 @@
 const HidScanner = {
   buffer: '',
   lastKeyTime: 0,
-  maxInterKeyMs: 50,
+  maxInterKeyMs: 85,
   minLength: 6,
   lastScanCode: '',
   lastScanAt: 0,
   enabled: true,
+  initialized: false,
 
   init() {
+    if (this.initialized) return;
+    this.initialized = true;
+
     if (localStorage.getItem('monday_hid_gslb1_detected') === '1') {
       document.body.classList.add('hid-scanner-active');
     }
 
-    // 1. Escucha global: funciona aunque no hayas hecho clic en ningún input
+    // 1. Captura global sin depender de dónde esté el cursor
     document.addEventListener('keydown', (e) => this.onKeyDown(e), true);
 
-    // 2. Si el usuario SÍ está en #pos-filter-input, Enter agrega directo y limpia
+    // 2. Si el cursor está en el buscador de Caja, Enter agrega directo y limpia
     const posInput = document.getElementById('pos-filter-input');
     if (posInput) {
       posInput.addEventListener('keydown', (e) => {
@@ -46,13 +50,12 @@ const HidScanner = {
     if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
     if (tag === 'INPUT') {
       const id = target.id || '';
-      // Permitir escaneo en el buscador de caja y en el código del alta de producto
       if (id === 'pos-filter-input' || id === 'global-pos-search' || id === 'f-prod-code') {
         return false;
       }
       const type = (target.type || 'text').toLowerCase();
       if (['checkbox', 'radio', 'button', 'submit'].includes(type)) return false;
-      return true; // Protege #cash-received-field, PIN, formularios, etc.
+      return true;
     }
     return !!target.isContentEditable;
   },
@@ -86,14 +89,23 @@ const HidScanner = {
     }
   },
 
+  getCatalogList() {
+    if (typeof Store === 'undefined') return [];
+    if (Array.isArray(Store.productos)) return Store.productos;
+    if (Array.isArray(Store.products)) return Store.products;
+    if (Store.state && Array.isArray(Store.state.productos)) return Store.state.productos;
+    if (Store.state && Array.isArray(Store.state.products)) return Store.state.products;
+    if (typeof Store.getProducts === 'function') return Store.getProducts() || [];
+    return [];
+  },
+
   dispatchCode(code) {
-    // Evita doble lectura accidental del mismo código en menos de 350ms
     const now = Date.now();
     if (code === this.lastScanCode && now - this.lastScanAt < 350) return;
     this.lastScanCode = code;
     this.lastScanAt = now;
 
-    // Si está abierto el modal de alta/edición de producto, llena el código ahí
+    // Si el modal de Alta/Edición está abierto, llena el campo de código
     const prodModal = document.getElementById('modal-product-form');
     if (prodModal && prodModal.classList.contains('open')) {
       const input = document.getElementById('f-prod-code');
@@ -107,22 +119,14 @@ const HidScanner = {
       return;
     }
 
-    // En cualquier otra vista, agregar directo a la venta
     this.addCodeToSale(code);
   },
 
   addCodeToSale(code) {
-    const cleanCode = String(code || '').trim();
+    const cleanCode = String(code || '').replace(/\s+/g, '').trim();
     if (!cleanCode) return;
 
-    // Buscar coincidencia exacta en el catálogo cargado en Store
-    const list = (typeof Store !== 'undefined' && Array.isArray(Store.products))
-      ? Store.products
-      : [];
-
-    const prod = list.find(p => String(p.codigo || '').trim() === cleanCode);
-
-    // Limpiar el buscador para que no se quede filtrado en 1 solo producto
+    // Limpiar el filtro de caja si el escáner alcanzó a escribir ahí
     const posInput = document.getElementById('pos-filter-input');
     if (posInput && posInput.value) {
       posInput.value = '';
@@ -130,6 +134,12 @@ const HidScanner = {
         POS.renderCatalog();
       }
     }
+
+    const list = this.getCatalogList();
+    const prod = list.find(p => {
+      const pCode = String(p.codigo || p.barcode || '').replace(/\s+/g, '').trim();
+      return pCode === cleanCode || pCode.replace(/^0+/, '') === cleanCode.replace(/^0+/, '');
+    });
 
     if (prod && typeof POS !== 'undefined' && typeof POS.changeItemQty === 'function') {
       POS.changeItemQty(prod.id, 1);
@@ -139,9 +149,22 @@ const HidScanner = {
       return;
     }
 
-    // Si no existe en catálogo, avisar al cajero
+    // Respaldo: usar el flujo nativo del escáner si existe
+    if (typeof CameraScanner !== 'undefined' && typeof CameraScanner.triggerCode === 'function') {
+      CameraScanner.mode = 'sale';
+      CameraScanner.triggerCode(cleanCode);
+      return;
+    }
+
     if (typeof UI !== 'undefined' && typeof UI.toast === 'function') {
       UI.toast(`Código no registrado: ${cleanCode}`);
     }
   }
 };
+
+// Auto-inicialización segura al cargar el DOM
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => HidScanner.init());
+} else {
+  HidScanner.init();
+}

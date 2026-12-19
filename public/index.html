@@ -115,19 +115,19 @@
   <!-- ========================================================================
        OVERLAY DE PANTALLA COMPLETA AL PERDER CONEXIÓN (PASO A MODO LOCAL)
        ======================================================================== -->
-  <div id="offline-blocking-overlay" role="alert" aria-live="assertive">
-    <div style="font-size:3rem;">📡</div>
-    <h2 style="margin:0; font-size:1.5rem;">Sin conexión</h2>
-    <p style="max-width:340px; color:#cbd5e1; margin:0; line-height:1.45;">
-      Activando modo local para que no pierdas tus ventas ni registros. Tus datos se enviarán automáticamente al volver
-      la conexión.
-    </p>
-    <button type="button" class="btn-pill btn-blue"
-      style="padding:0.75rem 1.4rem; font-size:0.9rem; margin-top:0.4rem;"
-      onclick="OfflineSync.dismissOverlay()">
-      Continuar en modo local
-    </button>
-  </div>
+<div id="offline-blocking-overlay" role="alert" aria-live="assertive" style="display:none;">
+  <div style="font-size:3rem;">📡</div>
+  <h2 style="margin:0; font-size:1.5rem;">Sin conexión</h2>
+  <p style="max-width:340px; color:#cbd5e1; margin:0; line-height:1.45;">
+    Activando modo local para que no pierdas tus ventas ni registros. Tus datos se enviarán automáticamente al volver
+    la conexión.
+  </p>
+  <button type="button" class="btn-pill btn-blue"
+    style="padding:0.75rem 1.4rem; font-size:0.9rem; margin-top:0.4rem;"
+    onclick="OfflineSync.dismissOverlay()">
+    Continuar en modo local
+  </button>
+</div>
 
   <div class="app-shell">
     <!-- ======================================================================
