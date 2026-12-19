@@ -109,3 +109,84 @@
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ==========================================================================
+   BUSCADOR DE INVENTARIO + BOTÓN DE FILTROS + DRAWER OCULTO
+   ========================================================================== */
+.inv-search-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 0.75rem !important;
+  width: 100% !important;
+}
+
+.inv-search-wrap {
+  position: relative !important;
+  flex: 1 1 280px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  min-width: 0 !important;
+}
+
+.inv-search-wrap input#inv-filter-q {
+  width: 100% !important;
+  height: 42px !important;
+  padding: 0 1rem 0 2.5rem !important;
+  border-radius: 999px !important;
+  border: 1.5px solid #cbd5e1 !important;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  font-size: 0.9rem !important;
+  font-family: inherit !important;
+  outline: none !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.inv-search-wrap input#inv-filter-q:focus {
+  background: #ffffff !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+}
+
+.inv-search-wrap .btn-filter-settings {
+  flex-shrink: 0 !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 12px !important;
+  border: 1.5px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease;
+}
+
+.inv-search-wrap .btn-filter-settings:hover,
+.inv-search-wrap .btn-filter-settings.has-filters {
+  border-color: #2563eb !important;
+  color: #2563eb !important;
+  background: #eff6ff !important;
+}
+
+/* Panel de filtros oculto hasta hacer clic en el botón de ajustes */
+#inv-filters-drawer.inv-filters-drawer {
+  display: none !important;
+  width: 100% !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 0.65rem !important;
+  margin-top: 0.25rem !important;
+  padding: 0.85rem !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+}
+
+#inv-filters-drawer.inv-filters-drawer.open {
+  display: flex !important;
+}
