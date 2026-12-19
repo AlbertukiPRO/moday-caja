@@ -2655,5 +2655,16 @@
     "proveedorNombre": "Sabritas Pepsico",
     "imagen": "https://images.openfoodfacts.org/images/products/750/100/060/1738/front_es.12.200.jpg",
     "fuentePrecio": "sin_precio"
+  },
+  {
+    "codigo": "7501000630363",
+    "nombre": "Mini mamut Gamesa",
+    "categoria": "Panadería",
+    "precio": 0,
+    "costo": 0,
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "imagen": "https://images.openfoodfacts.org/images/products/750/100/063/0363/front_es.3.200.jpg",
+    "fuentePrecio": "sin_precio"
   }
 ]

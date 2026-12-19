@@ -1,0 +1,18 @@
+[
+  {
+    "id": "usr-admin-1",
+    "nombre": "Administrador",
+    "usuario": "admin",
+    "pin": "1234",
+    "rol": "admin",
+    "activo": true
+  },
+  {
+    "id": "usr-cajero-1",
+    "nombre": "Encargado Turno",
+    "usuario": "caja1",
+    "pin": "0000",
+    "rol": "clasico",
+    "activo": true
+  }
+]

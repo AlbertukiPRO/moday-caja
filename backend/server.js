@@ -3,9 +3,10 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const PORT = 4001;
-const HOST = '127.0.0.1';
+const PORT = Number(process.env.PORT) || 4001;
+const HOST = process.env.HOST || '127.0.0.1';
 const DATA_DIR = path.join(__dirname, 'data');
+const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
 
 const FILES = {
   productos: path.join(DATA_DIR, 'catalogo_products.json'),
@@ -13,18 +14,47 @@ const FILES = {
   proveedores: path.join(DATA_DIR, 'provedores.json'),
   ventas: path.join(DATA_DIR, 'ventas.json'),
   cortes: path.join(DATA_DIR, 'cortes.json'),
+  usuarios: path.join(DATA_DIR, 'usuarios.json'),
+  turnos: path.join(DATA_DIR, 'turnos.json'),
   rawSearch: path.join(DATA_DIR, 'search.json')
+};
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon'
 };
 
 // Solo se crea provedores.json base si el archivo aún no existe en el servidor
 const PROVEEDORES_INICIALES = [
   { id: 'sup-femsa', nombre: 'Coca-Cola FEMSA', contacto: 'Ruta Bebidas', diasVisita: [1, 3, 5] },
+  { id: 'sup-gepp', nombre: 'Pepsi / GEPP', contacto: 'Ruta Refrescos', diasVisita: [2, 5] },
+  { id: 'sup-jumex', nombre: 'Jumex / Boing', contacto: 'Ruta Jugos', diasVisita: [2, 5] },
   { id: 'sup-sabritas', nombre: 'Sabritas Pepsico', contacto: 'Ruta Botanas', diasVisita: [1, 4] },
+  { id: 'sup-gamesa', nombre: 'Gamesa Pepsico', contacto: 'Ruta Galletas', diasVisita: [1, 4] },
   { id: 'sup-barcel', nombre: 'Barcel', contacto: 'Ruta Frituras', diasVisita: [2, 5] },
   { id: 'sup-bimbo', nombre: 'Grupo Bimbo', contacto: 'Ruta Panadería', diasVisita: [1, 3, 6] },
+  { id: 'sup-marinela', nombre: 'Marinela', contacto: 'Ruta Pastelitos', diasVisita: [1, 3, 6] },
+  { id: 'sup-tiarosa', nombre: 'Tía Rosa', contacto: 'Ruta Pan Dulce', diasVisita: [1, 3, 6] },
+  { id: 'sup-mondelez', nombre: 'Mondelez (Oreo / Trident)', contacto: 'Ruta Confitería', diasVisita: [2, 5] },
   { id: 'sup-alpura', nombre: 'Alpura Lácteos', contacto: 'Reparto Frío', diasVisita: [1, 2, 3, 4, 5, 6] },
   { id: 'sup-lala', nombre: 'Grupo Lala', contacto: 'Reparto Lácteos', diasVisita: [1, 4] },
+  { id: 'sup-nestle', nombre: 'Nestlé', contacto: 'Ruta Abarrotes / Café', diasVisita: [3, 6] },
   { id: 'sup-mayorista', nombre: 'Abarrotes Mayorista', contacto: 'Central de Abastos', diasVisita: [6] }
+];
+
+// Usuarios base si aún no existe backend/data/usuarios.json
+const USUARIOS_INICIALES = [
+  { id: 'usr-admin-1', nombre: 'Administrador', usuario: 'admin', pin: '1234', rol: 'admin', activo: true },
+  { id: 'usr-cajero-1', nombre: 'Encargado Turno', usuario: 'caja1', pin: '0000', rol: 'clasico', activo: true }
 ];
 
 if (!fs.existsSync(DATA_DIR)) {
@@ -72,6 +102,8 @@ let diccionario = [];
 let proveedores = [];
 let ventas = [];
 let cortes = [];
+let usuarios = [];
+let turnos = [];
 const indicePorCodigo = new Map();
 
 function resolverProveedor(brand = '', name = '') {
@@ -79,31 +111,47 @@ function resolverProveedor(brand = '', name = '') {
   let match = null;
 
   if (b.includes('coca') || b.includes('ciel') || b.includes('santa clara') || b.includes('topo chico') || b.includes('del valle') || b.includes('sprite') || b.includes('sidral') || b.includes('femsa')) {
-    match = proveedores.find(p => p.nombre.toLowerCase().includes('femsa'));
-  } else if (b.includes('barcel') || b.includes('takis') || b.includes('runners') || b.includes('chipotles') || b.includes('big mix')) {
-    match = proveedores.find(p => p.nombre.toLowerCase().includes('barcel'));
-  } else if (b.includes('sabritas') || b.includes('paketaxo') || b.includes('doritos') || b.includes('cheetos') || b.includes('chetos') || b.includes('ruffles') || b.includes('rancheritos') || b.includes('tostitos') || b.includes('crujitos') || b.includes('gamesa')) {
-    match = proveedores.find(p => p.nombre.toLowerCase().includes('sabritas'));
-  } else if (b.includes('bimbo') || b.includes('marinela') || b.includes('gansito') || b.includes('oroweat') || b.includes('tia rosa') || b.includes('tía rosa') || b.includes('sanissimo') || b.includes('lara')) {
-    match = proveedores.find(p => p.nombre.toLowerCase().includes('bimbo'));
+    match = proveedores.find(p => p.id === 'sup-femsa' || p.nombre.toLowerCase().includes('femsa'));
+  } else if (b.includes('pepsi') || b.includes('mirinda') || b.includes('7up') || b.includes('gatorade') || b.includes('epura') || b.includes('gepp')) {
+    match = proveedores.find(p => p.id === 'sup-gepp' || p.nombre.toLowerCase().includes('gepp'));
+  } else if (b.includes('jumex') || b.includes('boing') || b.includes('pascual')) {
+    match = proveedores.find(p => p.id === 'sup-jumex' || p.nombre.toLowerCase().includes('jumex'));
+  } else if (b.includes('marinela') || b.includes('gansito') || b.includes('pinguino') || b.includes('pingüino') || b.includes('principe') || b.includes('príncipe') || b.includes('barritas') || b.includes('triki') || b.includes('chocorrol') || b.includes('polvoron') || b.includes('pay ')) {
+    match = proveedores.find(p => p.id === 'sup-marinela' || p.nombre.toLowerCase().includes('marinela'));
+  } else if (b.includes('tia rosa') || b.includes('tía rosa') || b.includes('tartinas') || b.includes('doraditas') || b.includes('bigotes')) {
+    match = proveedores.find(p => p.id === 'sup-tiarosa' || p.nombre.toLowerCase().includes('rosa'));
+  } else if (b.includes('gamesa') || b.includes('chokis') || b.includes('emperador') || b.includes('florentina') || b.includes('marias') || b.includes('marías') || b.includes('arcoiris')) {
+    match = proveedores.find(p => p.id === 'sup-gamesa' || p.nombre.toLowerCase().includes('gamesa'));
+  } else if (b.includes('oreo') || b.includes('trident') || b.includes('ritz') || b.includes('chips ahoy') || b.includes('mondelez')) {
+    match = proveedores.find(p => p.id === 'sup-mondelez' || p.nombre.toLowerCase().includes('mondelez'));
+  } else if (b.includes('barcel') || b.includes('takis') || b.includes('runners') || b.includes('chipotles') || b.includes('big mix') || b.includes('karate')) {
+    match = proveedores.find(p => p.id === 'sup-barcel' || p.nombre.toLowerCase().includes('barcel'));
+  } else if (b.includes('sabritas') || b.includes('paketaxo') || b.includes('pake taxo') || b.includes('doritos') || b.includes('cheetos') || b.includes('chetos') || b.includes('ruffles') || b.includes('rancheritos') || b.includes('tostitos') || b.includes('crujitos') || b.includes('kacang') || b.includes('adobadas') || b.includes('receta cru')) {
+    match = proveedores.find(p => p.id === 'sup-sabritas' || p.nombre.toLowerCase().includes('sabritas'));
+  } else if (b.includes('bimbo') || b.includes('nito') || b.includes('donita') || b.includes('mantecada') || b.includes('bimbuñuelo') || b.includes('oroweat') || b.includes('sanissimo') || b.includes('lara')) {
+    match = proveedores.find(p => p.id === 'sup-bimbo' || p.nombre.toLowerCase().includes('bimbo'));
   } else if (b.includes('alpura')) {
-    match = proveedores.find(p => p.nombre.toLowerCase().includes('alpura'));
+    match = proveedores.find(p => p.id === 'sup-alpura' || p.nombre.toLowerCase().includes('alpura'));
   } else if (b.includes('lala') || b.includes('nutri')) {
-    match = proveedores.find(p => p.nombre.toLowerCase().includes('lala'));
+    match = proveedores.find(p => p.id === 'sup-lala' || p.nombre.toLowerCase().includes('lala'));
+  } else if (b.includes('nestle') || b.includes('nestlé') || b.includes('nescafe') || b.includes('carlos v') || b.includes('abuelita')) {
+    match = proveedores.find(p => p.id === 'sup-nestle' || p.nombre.toLowerCase().includes('nestl'));
   }
 
   if (!match) {
-    match = proveedores.find(p => p.nombre.toLowerCase().includes('mayorista')) || proveedores[0] || { id: 'sup-mayorista', nombre: 'Abarrotes Mayorista' };
+    match = proveedores.find(p => p.id === 'sup-mayorista' || p.nombre.toLowerCase().includes('mayorista'))
+      || proveedores[0]
+      || { id: 'sup-mayorista', nombre: 'Abarrotes Mayorista' };
   }
   return { proveedorId: match.id, proveedorNombre: match.nombre };
 }
 
 function detectarCategoria(cat = '', name = '') {
   const t = `${cat} ${name}`.toLowerCase();
-  if (t.includes('fritura') || t.includes('botana') || t.includes('paketaxo') || t.includes('chips') || t.includes('papas') || t.includes('cheetos') || t.includes('doritos') || t.includes('takis') || t.includes('ruffles') || t.includes('snack') || t.includes('cracker')) return 'Frituras';
+  if (t.includes('fritura') || t.includes('botana') || t.includes('paketaxo') || t.includes('pake taxo') || t.includes('chips') || t.includes('papas') || t.includes('cheetos') || t.includes('doritos') || t.includes('takis') || t.includes('ruffles') || t.includes('rancheritos') || t.includes('kacang') || t.includes('karate') || t.includes('snack')) return 'Frituras';
   if (t.includes('cola') || t.includes('bebida') || t.includes('refresco') || t.includes('agua') || t.includes('mineral') || t.includes('jugo') || t.includes('sprite') || t.includes('energy') || t.includes('soda')) return 'Bebidas';
   if (t.includes('milk') || t.includes('leche') || t.includes('yogurt') || t.includes('oikos') || t.includes('crema') || t.includes('queso') || t.includes('dairies') || t.includes('lacteo') || t.includes('lácteo')) return 'Lácteos';
-  if (t.includes('bread') || t.includes('pan') || t.includes('tostad') || t.includes('galleta') || t.includes('gansito') || t.includes('cake') || t.includes('biscuit') || t.includes('pastel')) return 'Panadería';
+  if (t.includes('bread') || t.includes('pan') || t.includes('nito') || t.includes('donita') || t.includes('mantecada') || t.includes('gansito') || t.includes('pinguino') || t.includes('pingüino') || t.includes('tartina') || t.includes('pay ') || t.includes('cake') || t.includes('pastel')) return 'Panadería';
   return 'Abarrotes';
 }
 
@@ -142,7 +190,6 @@ function normalizarItemOFF(raw) {
 function reconstruirIndiceRAM() {
   indicePorCodigo.clear();
 
-  // 1. search.json crudo de Open Food Facts si existe en backend/data/
   if (fs.existsSync(FILES.rawSearch)) {
     const raw = readJsonSafe(FILES.rawSearch, { products: [] });
     for (const p of (raw.products || [])) {
@@ -152,7 +199,6 @@ function reconstruirIndiceRAM() {
     }
   }
 
-  // 2. diccionario_productos.json
   for (const d of diccionario) {
     const code = String(d.codigo || d.barcode || '').trim();
     if (!code) continue;
@@ -174,7 +220,6 @@ function reconstruirIndiceRAM() {
     });
   }
 
-  // 3. catalogo_products.json (máxima prioridad: precios reales de tu tienda)
   for (const p of productos) {
     const code = String(p.codigo || '').trim();
     if (!code) continue;
@@ -202,11 +247,41 @@ function cargarTodoDeDisco() {
   diccionario = readJsonSafe(FILES.diccionario, []);
   ventas = readJsonSafe(FILES.ventas, []);
   cortes = readJsonSafe(FILES.cortes, []);
+  usuarios = readJsonSafe(FILES.usuarios, USUARIOS_INICIALES);
+  turnos = readJsonSafe(FILES.turnos, []);
   reconstruirIndiceRAM();
-  console.log(`[Monday-Caja 4001] Listo: ${productos.length} productos | ${indicePorCodigo.size} metadatos en RAM.`);
+  console.log(`[Monday-Caja ${PORT}] Listo: ${productos.length} productos | ${usuarios.length} usuarios | ${indicePorCodigo.size} metadatos en RAM.`);
 }
 
 cargarTodoDeDisco();
+
+function getRequestUser(req) {
+  const userId = String(req.headers['x-user-id'] || '').trim();
+  if (!userId) return null;
+  return usuarios.find(u => u.id === userId && u.activo !== false) || null;
+}
+
+function sanitizeUser(u) {
+  if (!u) return null;
+  return {
+    id: u.id,
+    nombre: u.nombre,
+    usuario: u.usuario,
+    rol: u.rol,
+    activo: u.activo !== false
+  };
+}
+
+function aplicarPermisosProductoClasico(existing, incoming) {
+  return {
+    ...existing,
+    stock: incoming.stock !== undefined ? Number(incoming.stock) : existing.stock,
+    stockMin: incoming.stockMin !== undefined ? Number(incoming.stockMin) : existing.stockMin,
+    caducidad: incoming.caducidad !== undefined ? incoming.caducidad : existing.caducidad,
+    etiquetas: Array.isArray(incoming.etiquetas) ? incoming.etiquetas : existing.etiquetas,
+    imagen: incoming.imagen ? incoming.imagen : existing.imagen
+  };
+}
 
 async function aprenderEnDiccionario(items = []) {
   let cambio = false;
@@ -365,7 +440,7 @@ function sendJson(res, status, payload) {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type'
+    'Access-Control-Allow-Headers': 'Content-Type, x-user-id'
   });
   res.end(JSON.stringify(payload));
 }
@@ -375,13 +450,30 @@ function parseBody(req) {
     let body = '';
     req.on('data', chunk => {
       body += chunk;
-      if (body.length > 5e6) req.destroy();
+      if (body.length > 10e6) req.destroy();
     });
     req.on('end', () => {
       try { resolve(body ? JSON.parse(body) : {}); }
       catch (e) { reject(e); }
     });
   });
+}
+
+function serveStaticLocal(pathname, res) {
+  if (!fs.existsSync(PUBLIC_DIR)) return false;
+  const relPath = pathname === '/' ? '/index.html' : pathname;
+  const safePath = path.normalize(relPath).replace(/^(\.\.[/\\])+/, '');
+  let target = path.join(PUBLIC_DIR, safePath);
+
+  if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
+    target = path.join(PUBLIC_DIR, 'index.html');
+  }
+  if (!fs.existsSync(target)) return false;
+
+  const ext = path.extname(target).toLowerCase();
+  res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+  fs.createReadStream(target).pipe(res);
+  return true;
 }
 
 const server = http.createServer(async (req, res) => {
@@ -400,8 +492,121 @@ const server = http.createServer(async (req, res) => {
         diccionario: indicePorCodigo.size,
         proveedores: proveedores.length,
         ventas: ventas.length,
-        cortes: cortes.length
+        cortes: cortes.length,
+        usuarios: usuarios.length
       });
+    }
+
+    // ------------------------------------------------------------------------
+    // AUTENTICACIÓN, ROLES Y TURNOS (usuarios.json & turnos.json)
+    // ------------------------------------------------------------------------
+    if (req.method === 'POST' && pathname === '/api/auth/login') {
+      const body = await parseBody(req);
+      const usr = String(body.usuario || '').trim().toLowerCase();
+      const pin = String(body.pin || '').trim();
+      const found = usuarios.find(
+        u => u.activo !== false && String(u.usuario).toLowerCase() === usr && String(u.pin) === pin
+      );
+      if (!found) {
+        return sendJson(res, 401, { ok: false, error: 'Usuario o PIN incorrecto' });
+      }
+
+      const nuevoTurno = {
+        id: `turno-${Date.now()}`,
+        userId: found.id,
+        usuario: found.nombre,
+        rol: found.rol,
+        inicio: new Date().toISOString(),
+        fin: null
+      };
+      turnos.push(nuevoTurno);
+      await writeJsonAtomic(FILES.turnos, turnos);
+
+      return sendJson(res, 200, {
+        ok: true,
+        user: sanitizeUser(found),
+        turno: nuevoTurno
+      });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/auth/logout') {
+      const body = await parseBody(req);
+      const shiftId = String(body.turnoId || '').trim();
+      const active = turnos.find(t => (shiftId ? t.id === shiftId : !t.fin));
+      if (active) {
+        active.fin = new Date().toISOString();
+        await writeJsonAtomic(FILES.turnos, turnos);
+      }
+      return sendJson(res, 200, { ok: true });
+    }
+
+    if (req.method === 'GET' && pathname === '/api/turnos') {
+      return sendJson(res, 200, turnos);
+    }
+
+    if (pathname === '/api/usuarios') {
+      const actor = getRequestUser(req);
+      if (!actor || actor.rol !== 'admin') {
+        return sendJson(res, 403, { ok: false, error: 'Se requieren permisos de administrador' });
+      }
+
+      if (req.method === 'GET') {
+        return sendJson(res, 200, usuarios.map(sanitizeUser));
+      }
+
+      if (req.method === 'POST') {
+        const body = await parseBody(req);
+        const nombre = String(body.nombre || '').trim();
+        const username = String(body.usuario || '').trim().toLowerCase();
+        const pin = String(body.pin || '').trim();
+        if (!nombre || !username || !pin) {
+          return sendJson(res, 400, { ok: false, error: 'Faltan datos obligatorios (nombre, usuario, pin)' });
+        }
+        if (usuarios.some(u => String(u.usuario).toLowerCase() === username)) {
+          return sendJson(res, 409, { ok: false, error: 'Ese nombre de usuario ya existe' });
+        }
+        const nuevo = {
+          id: `usr-${Date.now()}`,
+          nombre,
+          usuario: username,
+          pin,
+          rol: body.rol === 'admin' ? 'admin' : 'clasico',
+          activo: true
+        };
+        usuarios.push(nuevo);
+        await writeJsonAtomic(FILES.usuarios, usuarios);
+        return sendJson(res, 201, { ok: true, user: sanitizeUser(nuevo) });
+      }
+    }
+
+    if (pathname.startsWith('/api/usuarios/')) {
+      const actor = getRequestUser(req);
+      if (!actor || actor.rol !== 'admin') {
+        return sendJson(res, 403, { ok: false, error: 'Se requieren permisos de administrador' });
+      }
+      const targetId = decodeURIComponent(pathname.replace('/api/usuarios/', '')).trim();
+      const idx = usuarios.findIndex(u => u.id === targetId);
+      if (idx < 0) return sendJson(res, 404, { ok: false, error: 'Usuario no encontrado' });
+
+      if (req.method === 'PUT') {
+        const body = await parseBody(req);
+        if (body.nombre) usuarios[idx].nombre = String(body.nombre).trim();
+        if (body.pin) usuarios[idx].pin = String(body.pin).trim();
+        if (body.rol === 'admin' || body.rol === 'clasico') usuarios[idx].rol = body.rol;
+        if (typeof body.activo === 'boolean') usuarios[idx].activo = body.activo;
+        await writeJsonAtomic(FILES.usuarios, usuarios);
+        return sendJson(res, 200, { ok: true, user: sanitizeUser(usuarios[idx]) });
+      }
+
+      if (req.method === 'DELETE') {
+        const adminsRestantes = usuarios.filter(u => u.rol === 'admin' && u.id !== targetId);
+        if (usuarios[idx].rol === 'admin' && adminsRestantes.length === 0) {
+          return sendJson(res, 400, { ok: false, error: 'Debe existir al menos un administrador activo' });
+        }
+        usuarios.splice(idx, 1);
+        await writeJsonAtomic(FILES.usuarios, usuarios);
+        return sendJson(res, 200, { ok: true, usuarios: usuarios.map(sanitizeUser) });
+      }
     }
 
     // ------------------------------------------------------------------------
@@ -495,41 +700,85 @@ const server = http.createServer(async (req, res) => {
 
     // ------------------------------------------------------------------------
     // ENDPOINTS CRUD COMPATIBLES CON StorageAPI.sync() DEL FRONTEND
-    // Devolvemos arrays directos para compatibilidad total con Store.*
     // ------------------------------------------------------------------------
 
-    // 1. PRODUCTOS (catalogo_products.json)
+    // 1. PRODUCTOS (catalogo_products.json) — con reglas por rol
     if (pathname === '/api/productos') {
       if (req.method === 'GET') return sendJson(res, 200, productos);
+
+      const actor = getRequestUser(req);
+      const esClasico = actor && actor.rol === 'clasico';
 
       if (req.method === 'POST') {
         const p = await parseBody(req);
         const idx = productos.findIndex(x => x.id === p.id || (p.codigo && x.codigo === p.codigo));
-        if (idx >= 0) productos[idx] = { ...productos[idx], ...p };
-        else productos.push(p);
+        if (idx >= 0) {
+          productos[idx] = esClasico
+            ? aplicarPermisosProductoClasico(productos[idx], p)
+            : { ...productos[idx], ...p };
+        } else {
+          productos.push(p);
+        }
         await writeJsonAtomic(FILES.productos, productos);
-        await aprenderEnDiccionario([p]);
+        await aprenderEnDiccionario([productos[idx >= 0 ? idx : productos.length - 1]]);
         reconstruirIndiceRAM();
-        return sendJson(res, 201, p);
+        return sendJson(res, 201, productos[idx >= 0 ? idx : productos.length - 1]);
       }
 
       if (req.method === 'PUT') {
         const arr = await parseBody(req);
         if (!Array.isArray(arr)) return sendJson(res, 400, { error: 'Se esperaba un Array' });
-        productos = arr;
+
+        if (esClasico) {
+          // Usuario clásico: no puede eliminar productos ni cambiar precios/costos de existentes
+          const incomingById = new Map(arr.map(item => [item.id, item]));
+          const actualizados = productos.map(existing => {
+            const nextItem = incomingById.get(existing.id);
+            return nextItem ? aplicarPermisosProductoClasico(existing, nextItem) : existing;
+          });
+          const existingIds = new Set(productos.map(p => p.id));
+          for (const item of arr) {
+            if (!existingIds.has(item.id)) actualizados.push(item);
+          }
+          productos = actualizados;
+        } else {
+          productos = arr;
+        }
+
         await writeJsonAtomic(FILES.productos, productos);
         reconstruirIndiceRAM();
         return sendJson(res, 200, productos);
       }
     }
 
-    // Eliminar producto individual
-    if (req.method === 'DELETE' && pathname.startsWith('/api/productos/')) {
+    // Actualizar o eliminar producto individual
+    if (pathname.startsWith('/api/productos/')) {
       const idOrCode = decodeURIComponent(pathname.replace('/api/productos/', '')).trim();
-      productos = productos.filter(p => p.id !== idOrCode && p.codigo !== idOrCode);
-      await writeJsonAtomic(FILES.productos, productos);
-      reconstruirIndiceRAM();
-      return sendJson(res, 200, productos);
+      const actor = getRequestUser(req);
+
+      if (req.method === 'PUT') {
+        const body = await parseBody(req);
+        const idx = productos.findIndex(p => p.id === idOrCode || p.codigo === idOrCode);
+        if (idx < 0) return sendJson(res, 404, { ok: false, error: 'Producto no encontrado' });
+
+        productos[idx] = (actor && actor.rol === 'clasico')
+          ? aplicarPermisosProductoClasico(productos[idx], body)
+          : { ...productos[idx], ...body };
+
+        await writeJsonAtomic(FILES.productos, productos);
+        reconstruirIndiceRAM();
+        return sendJson(res, 200, productos[idx]);
+      }
+
+      if (req.method === 'DELETE') {
+        if (actor && actor.rol !== 'admin') {
+          return sendJson(res, 403, { ok: false, error: 'No tienes permisos para eliminar productos' });
+        }
+        productos = productos.filter(p => p.id !== idOrCode && p.codigo !== idOrCode);
+        await writeJsonAtomic(FILES.productos, productos);
+        reconstruirIndiceRAM();
+        return sendJson(res, 200, productos);
+      }
     }
 
     // 2. DICCIONARIO (diccionario_productos.json)
@@ -612,6 +861,11 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    // 6. ARCHIVOS ESTÁTICOS PARA AMBIENTE LOCAL (PC SIN INTERNET)
+    if (req.method === 'GET' && !pathname.startsWith('/api/') && !pathname.startsWith('/ws')) {
+      if (serveStaticLocal(pathname, res)) return;
+    }
+
     return sendJson(res, 404, { ok: false, error: `Endpoint no existe: ${pathname}` });
   } catch (err) {
     console.error('[Error API 500]:', err);
@@ -622,7 +876,7 @@ const server = http.createServer(async (req, res) => {
 // ============================================================================
 // WEBSOCKET NATIVO RFC 6455 (/ws) — MODO ESCÁNER TELÉFONO <-> CAJA PC
 // ============================================================================
-const rooms = new Map(); // roomId -> Set<socket>
+const rooms = new Map();
 
 function getRoomSockets(roomId) {
   const key = String(roomId || 'CAJA-01').trim().toUpperCase();
@@ -637,7 +891,7 @@ function encodeWsFrame(textPayload) {
 
   if (len < 126) {
     header = Buffer.alloc(2);
-    header[0] = 0x81; // FIN + text frame
+    header[0] = 0x81;
     header[1] = len;
   } else if (len < 65536) {
     header = Buffer.alloc(4);
@@ -696,7 +950,6 @@ function decodeWsFrames(buffer) {
     if (opcode === 0x8) {
       messages.push({ type: 'close' });
     } else if (opcode === 0x9) {
-      // Pong frame ante Ping
       messages.push({ type: 'ping', payload: rawPayload });
     } else if (opcode === 0x1) {
       messages.push({ type: 'text', text: rawPayload.toString('utf8') });
@@ -718,11 +971,11 @@ function broadcastRoom(roomId, payloadObj, senderSocket = null) {
 
 server.on('upgrade', (req, socket) => {
   const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-const cleanPath = urlObj.pathname.replace(/\/+$/, '');
-if (cleanPath !== '/ws') {
-  socket.destroy();
-  return;
-}
+  const cleanPath = urlObj.pathname.replace(/\/+$/, '');
+  if (cleanPath !== '/ws') {
+    socket.destroy();
+    return;
+  }
 
   const key = req.headers['sec-websocket-key'];
   if (!key) {
@@ -799,7 +1052,6 @@ if (cleanPath !== '/ws') {
           if (data.event === 'room:join') {
             joinRoom(data.room || currentRoom, data.role || role);
           } else if (data.event === 'remote:scan' && data.code) {
-            // El teléfono envía el código escaneado -> llega a la computadora
             broadcastRoom(currentRoom, {
               event: 'remote:scan',
               room: currentRoom,
@@ -807,7 +1059,6 @@ if (cleanPath !== '/ws') {
               at: new Date().toISOString()
             }, socket);
           } else if (data.event === 'remote:cart-sync') {
-            // La PC devuelve al teléfono cómo va la orden y el total
             broadcastRoom(currentRoom, {
               event: 'remote:cart-sync',
               room: currentRoom,
@@ -823,19 +1074,19 @@ if (cleanPath !== '/ws') {
     }
   });
 
-const cleanup = () => {
-  if (rooms.has(currentRoom)) {
-    rooms.get(currentRoom).delete(socket);
-    const remaining = rooms.get(currentRoom).size;
-    broadcastRoom(currentRoom, {
-      event: 'peer:status',
-      room: currentRoom,
-      role,
-      connected: false,
-      peersConnected: remaining
-    }, socket);
-  }
-};
+  const cleanup = () => {
+    if (rooms.has(currentRoom)) {
+      rooms.get(currentRoom).delete(socket);
+      const remaining = rooms.get(currentRoom).size;
+      broadcastRoom(currentRoom, {
+        event: 'peer:status',
+        room: currentRoom,
+        role,
+        connected: false,
+        peersConnected: remaining
+      }, socket);
+    }
+  };
 
   socket.on('close', cleanup);
   socket.on('error', cleanup);
