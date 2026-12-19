@@ -1,10 +1,10 @@
 /* ========================================================================
-   ESCÁNER USB HID (GHIA GSLB1) — AUTO-AGREGADO DIRECTO A LA VENTA
+   ESCÁNER USB HID (GHIA GSLB1) — AUTO-FOCUS + CAMBIO AUTOMÁTICO A CAJA
    ======================================================================== */
 const HidScanner = {
   buffer: '',
   lastKeyTime: 0,
-  maxInterKeyMs: 85,
+  maxInterKeyMs: 150,
   minLength: 6,
   lastScanCode: '',
   lastScanAt: 0,
@@ -19,10 +19,10 @@ const HidScanner = {
       document.body.classList.add('hid-scanner-active');
     }
 
-    // 1. Captura global sin depender de dónde esté el cursor
+    // 1. Captura global desde cualquier pestaña
     document.addEventListener('keydown', (e) => this.onKeyDown(e), true);
 
-    // 2. Si el cursor está en el buscador de Caja, Enter agrega directo y limpia
+    // 2. Enter directo dentro de #pos-filter-input
     const posInput = document.getElementById('pos-filter-input');
     if (posInput) {
       posInput.addEventListener('keydown', (e) => {
@@ -32,11 +32,65 @@ const HidScanner = {
             e.preventDefault();
             e.stopPropagation();
             this.buffer = '';
+            this.markHidDetected();
             this.addCodeToSale(code);
           }
         }
       });
     }
+
+    // 3. Auto-focus al entrar o regresar a la pestaña de Caja
+    this.setupAutoFocus();
+  },
+
+  setupAutoFocus() {
+    const viewPos = document.getElementById('view-pos');
+
+    // Observar cuando #view-pos vuelve a tener la clase "active"
+    if (viewPos) {
+      const observer = new MutationObserver(() => {
+        if (viewPos.classList.contains('active')) {
+          this.focusPosInput();
+        }
+      });
+      observer.observe(viewPos, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    // Al volver a la ventana o pestaña del navegador
+    window.addEventListener('focus', () => this.focusPosInput());
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) this.focusPosInput();
+    });
+
+    // Al hacer clic en cualquier zona vacía de Caja (sin quitar foco a otros inputs)
+    document.addEventListener('click', (e) => {
+      if (!viewPos || !viewPos.classList.contains('active')) return;
+      if (this.hasOpenModal()) return;
+      if (e.target.closest('input, textarea, select, button, a, label')) return;
+      this.focusPosInput();
+    });
+
+    // Focus inicial al cargar
+    setTimeout(() => this.focusPosInput(), 250);
+  },
+
+  hasOpenModal() {
+    return !!document.querySelector('.modal-overlay.open');
+  },
+
+  focusPosInput() {
+    const viewPos = document.getElementById('view-pos');
+    const posInput = document.getElementById('pos-filter-input');
+    if (!viewPos || !viewPos.classList.contains('active') || !posInput) return;
+    if (this.hasOpenModal()) return;
+
+    // No robar el foco si el cajero está escribiendo en otro campo (ej. Efectivo recibido)
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== posInput) {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) return;
+    }
+
+    posInput.focus({ preventScroll: true });
   },
 
   markHidDetected() {
@@ -99,13 +153,25 @@ const HidScanner = {
     return [];
   },
 
+  switchToPosTab() {
+    const viewPos = document.getElementById('view-pos');
+    if (viewPos && viewPos.classList.contains('active')) return;
+
+    if (typeof App !== 'undefined' && typeof App.navigate === 'function') {
+      App.navigate('pos');
+    } else {
+      const posBtn = document.querySelector('[data-nav="pos"]');
+      if (posBtn) posBtn.click();
+    }
+  },
+
   dispatchCode(code) {
     const now = Date.now();
     if (code === this.lastScanCode && now - this.lastScanAt < 350) return;
     this.lastScanCode = code;
     this.lastScanAt = now;
 
-    // Si el modal de Alta/Edición está abierto, llena el campo de código
+    // Si el modal de Alta/Edición está abierto, llena el código ahí sin cambiar de pestaña
     const prodModal = document.getElementById('modal-product-form');
     if (prodModal && prodModal.classList.contains('open')) {
       const input = document.getElementById('f-prod-code');
@@ -119,6 +185,8 @@ const HidScanner = {
       return;
     }
 
+    // En cualquier otra vista, cambiar automáticamente a Caja y agregar a la orden
+    this.switchToPosTab();
     this.addCodeToSale(code);
   },
 
@@ -126,7 +194,6 @@ const HidScanner = {
     const cleanCode = String(code || '').replace(/\s+/g, '').trim();
     if (!cleanCode) return;
 
-    // Limpiar el filtro de caja si el escáner alcanzó a escribir ahí
     const posInput = document.getElementById('pos-filter-input');
     if (posInput && posInput.value) {
       posInput.value = '';
@@ -146,23 +213,24 @@ const HidScanner = {
       if (typeof UI !== 'undefined' && typeof UI.toast === 'function') {
         UI.toast(`+1 ${prod.nombre}`);
       }
+      setTimeout(() => this.focusPosInput(), 50);
       return;
     }
 
-    // Respaldo: usar el flujo nativo del escáner si existe
     if (typeof CameraScanner !== 'undefined' && typeof CameraScanner.triggerCode === 'function') {
       CameraScanner.mode = 'sale';
       CameraScanner.triggerCode(cleanCode);
+      setTimeout(() => this.focusPosInput(), 50);
       return;
     }
 
     if (typeof UI !== 'undefined' && typeof UI.toast === 'function') {
       UI.toast(`Código no registrado: ${cleanCode}`);
     }
+    setTimeout(() => this.focusPosInput(), 50);
   }
 };
 
-// Auto-inicialización segura al cargar el DOM
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => HidScanner.init());
 } else {
