@@ -24,6 +24,7 @@ const App = {
     Corte.render();
     if (typeof BackendDocs !== 'undefined') BackendDocs.init();
     if (typeof RemoteLink !== 'undefined') RemoteLink.connect();
+    if (typeof HidScanner !== 'undefined') HidScanner.init();
   },
 
   async reloadFromServer() {
