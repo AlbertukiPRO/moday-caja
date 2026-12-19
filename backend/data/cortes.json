@@ -1,1 +1,54 @@
-[]
+[
+  {
+    "folioCorte": "CORTE-101",
+    "fecha": "2026-12-17T16:56:02.600Z",
+    "notas": "Turno Matutino • Caja Principal #01",
+    "ticketsCerrados": 2,
+    "fondoInicial": 500,
+    "ventasEfectivo": 202,
+    "ventasTarjeta": 0,
+    "totalVentas": 202,
+    "efectivoEsperado": 702,
+    "efectivoContado": 702,
+    "diferencia": 0
+  },
+  {
+    "folioCorte": "CORTE-102",
+    "fecha": "2026-12-17T16:56:19.115Z",
+    "notas": "Turno Matutino • Caja Principal #01",
+    "ticketsCerrados": 0,
+    "fondoInicial": 500,
+    "ventasEfectivo": 0,
+    "ventasTarjeta": 0,
+    "totalVentas": 0,
+    "efectivoEsperado": 500,
+    "efectivoContado": 500,
+    "diferencia": 0
+  },
+  {
+    "folioCorte": "CORTE-103",
+    "fecha": "2026-12-17T16:56:22.081Z",
+    "notas": "Turno Matutino • Caja Principal #01",
+    "ticketsCerrados": 0,
+    "fondoInicial": 500,
+    "ventasEfectivo": 0,
+    "ventasTarjeta": 0,
+    "totalVentas": 0,
+    "efectivoEsperado": 500,
+    "efectivoContado": 500,
+    "diferencia": 0
+  },
+  {
+    "folioCorte": "CORTE-104",
+    "fecha": "2026-12-18T23:53:52.949Z",
+    "notas": "Turno Matutino • Caja Principal #01",
+    "ticketsCerrados": 0,
+    "fondoInicial": 0,
+    "ventasEfectivo": 0,
+    "ventasTarjeta": 0,
+    "totalVentas": 0,
+    "efectivoEsperado": 0,
+    "efectivoContado": 0,
+    "diferencia": 0
+  }
+]

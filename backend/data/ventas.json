@@ -6,7 +6,7 @@
     "total": 112,
     "recibido": 112,
     "cambio": 0,
-    "enCorte": false,
+    "enCorte": true,
     "items": [
       {
         "id": "p-1797489431531",
@@ -15,6 +15,25 @@
         "precio": 28,
         "cantidad": 4,
         "subtotal": 112
+      }
+    ]
+  },
+  {
+    "folio": "V-1002",
+    "fecha": "2026-12-17T16:55:51.556Z",
+    "metodoPago": "Efectivo",
+    "total": 90,
+    "recibido": 1000,
+    "cambio": 910,
+    "enCorte": true,
+    "items": [
+      {
+        "id": "p-1797489526951",
+        "codigo": "261105530474",
+        "nombre": "Refresco Coca-Cola Original 3L",
+        "precio": 45,
+        "cantidad": 2,
+        "subtotal": 90
       }
     ]
   }

@@ -17,34 +17,17 @@
     "caducidad": ""
   },
   {
-    "id": "p-1797489526951",
-    "codigo": "261105530474",
-    "nombre": "Refresco Coca-Cola Original 3L",
-    "categoria": "Bebidas",
-    "proveedorId": "sup-femsa",
-    "proveedorNombre": "Coca-Cola FEMSA",
-    "precio": 45,
-    "costo": 36,
-    "stock": 40,
-    "stockMin": 5,
-    "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/81244389/7501055304745_00.jpg?v=639307082087370000",
-    "etiquetas": [
-      "Caduca Pronto"
-    ],
-    "caducidad": ""
-  },
-  {
     "id": "p-1797490624781",
-    "codigo": "7500478015924",
-    "nombre": "Cholos clásica",
-    "categoria": "Abarrotes",
-    "proveedorId": "sup-mayorista",
-    "proveedorNombre": "Abarrotes Mayorista",
+    "codigo": "7500478014569",
+    "nombre": "Chokis clásica Gamesa",
+    "categoria": "Bebidas",
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
     "precio": 25,
     "costo": 22,
     "stock": 12,
     "stockMin": 5,
-    "imagen": "https://images.openfoodfacts.org/images/products/750/047/801/5924/front_en.4.200.jpg",
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/801/4569/front_es.13.200.jpg",
     "etiquetas": [
       "Caduca Pronto"
     ],
@@ -66,5 +49,676 @@
       "Caduca Pronto"
     ],
     "caducidad": ""
+  },
+  {
+    "id": "p-1797649727059",
+    "codigo": "7500810011133",
+    "nombre": "Príncipe avellana Marinela",
+    "categoria": "Panadería",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 26,
+    "costo": 40,
+    "stock": 2,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/081/001/1133/front_es.12.200.jpg",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": "2027-12-26"
+  },
+  {
+    "id": "p-1797649972313",
+    "codigo": "750303467210",
+    "nombre": "Galletas Marinela Príncipe Chocolate 126",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "precio": 23,
+    "costo": 25,
+    "stock": 2,
+    "stockMin": 1,
+    "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/82595700/7503034672104_00.jpg?v=639332439592830000",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": "2027-11-02"
+  },
+  {
+    "id": "p-1797650253030",
+    "codigo": "750081000097",
+    "nombre": "Galletas Marinela Barritas Fresa 55g",
+    "categoria": "Panadería",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 10,
+    "costo": 33,
+    "stock": 24,
+    "stockMin": 5,
+    "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/82594189/7500810000977_00.jpg?v=639332435438300000",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": "2027-04-01"
+  },
+  {
+    "id": "p-1797650429160",
+    "codigo": "7501000112784",
+    "nombre": "Nito Bimbo",
+    "categoria": "Frituras",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 20,
+    "costo": 194,
+    "stock": 31,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/100/011/2784/front_es.9.200.jpg",
+    "etiquetas": [
+      "Caduca Pronto"
+    ],
+    "caducidad": "2026-12-28"
+  },
+  {
+    "id": "p-1797650517089",
+    "codigo": "7500810029077",
+    "nombre": "Pan Dulce Tia Rosa Bigotes Chocolate 80g",
+    "categoria": "Bebidas",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 23,
+    "costo": 20,
+    "stock": 1,
+    "stockMin": 1,
+    "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/82599524/7500810029077_00.jpg?v=639332450330170000",
+    "etiquetas": [
+      "Caduca Pronto"
+    ],
+    "caducidad": "2027-01-05"
+  },
+  {
+    "id": "p-1797650620621",
+    "codigo": "7501030418399",
+    "nombre": "Donita Bimbo Espolvoreada 6 Pack más 2 Piezas 140g",
+    "categoria": "Panadería",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 28,
+    "costo": 24.8,
+    "stock": 5,
+    "stockMin": 51,
+    "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/81248538/7501030418399_00.jpg?v=639307092209100000",
+    "etiquetas": [
+      "Caduca Pronto"
+    ],
+    "caducidad": "2026-12-21"
+  },
+  {
+    "id": "p-1797650709423",
+    "codigo": "7501030472698",
+    "nombre": "Bimbuñuelos Bimbo",
+    "categoria": "Panadería",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 24,
+    "costo": 27,
+    "stock": 5,
+    "stockMin": 1,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/103/047/2698/front_es.9.200.jpg",
+    "etiquetas": [
+      "Caduca Pronto"
+    ],
+    "caducidad": "2027-01-07"
+  },
+  {
+    "id": "p-1797650798336",
+    "codigo": "7500810016190",
+    "nombre": "Tartinas con piña Tía Rosa",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 20,
+    "costo": 21,
+    "stock": 45,
+    "stockMin": 1,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/081/001/6190/front_en.3.200.jpg",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": "2027-03-11"
+  },
+  {
+    "id": "p-1797650903442",
+    "codigo": "7500810015261",
+    "nombre": "Tartinas Con Fresa",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 20,
+    "costo": 21,
+    "stock": 18,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/081/001/5261/front_es.4.200.jpg",
+    "etiquetas": [],
+    "caducidad": "2027-03-22"
+  },
+  {
+    "id": "p-1797651344389",
+    "codigo": "7501030475514",
+    "nombre": "Mantecadas con nuez",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 25,
+    "costo": 25,
+    "stock": 2,
+    "stockMin": 1,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/103/047/5514/front_es.11.200.jpg",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": "2027-02-04"
+  },
+  {
+    "id": "p-1797651401344",
+    "codigo": "7501030420859",
+    "nombre": "Mantecadas con chispas sabor a chocolate",
+    "categoria": "Bebidas",
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "precio": 25,
+    "costo": 30,
+    "stock": 5,
+    "stockMin": 6,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/103/042/0859/front_es.16.200.jpg",
+    "etiquetas": [
+      "Caduca Pronto"
+    ],
+    "caducidad": "2027-02-04"
+  },
+  {
+    "id": "p-1797651504086",
+    "codigo": "7500478044139",
+    "nombre": "Pake Taxo Queso",
+    "categoria": "Frituras",
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "precio": 21,
+    "costo": 30,
+    "stock": 26,
+    "stockMin": 5,
+    "imagen": "📦",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": "2027-03-14"
+  },
+  {
+    "id": "p-1797651550521",
+    "codigo": "7622210833662",
+    "nombre": "Oreo chocolate",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "precio": 15,
+    "costo": 15,
+    "stock": 2,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/762/221/083/3662/front_en.23.200.jpg",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": "2027-03-27"
+  },
+  {
+    "id": "p-1797651959730",
+    "codigo": "7622210575609",
+    "nombre": "Galletas Oreo Vainilla",
+    "categoria": "Panadería",
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "precio": 20,
+    "costo": 3,
+    "stock": 12,
+    "stockMin": 1,
+    "imagen": "https://images.openfoodfacts.org/images/products/762/221/057/5609/front_es.13.200.jpg",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": "2027-05-06"
+  },
+  {
+    "id": "p-1797652327364",
+    "codigo": "7501000153800",
+    "nombre": "Pingüinos Marinela",
+    "categoria": "Panadería",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 25,
+    "costo": 30,
+    "stock": 18,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/100/015/3800/front_es.36.200.jpg",
+    "etiquetas": [
+      "Caduca Pronto",
+      "Nuevo"
+    ],
+    "caducidad": "2027-01-07"
+  },
+  {
+    "id": "p-1797652593273",
+    "codigo": "7500478043712",
+    "nombre": "GalletaEmperador choco",
+    "categoria": "Panadería",
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "precio": 18,
+    "costo": 20,
+    "stock": 8,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/804/3712/front_en.4.200.jpg",
+    "etiquetas": [
+      "Best Seller",
+      "Nuevo"
+    ],
+    "caducidad": "2027-07-18"
+  },
+  {
+    "id": "p-1797652862316",
+    "codigo": "7500478044146",
+    "nombre": "PAKETAXO MEZCLADITO",
+    "categoria": "Frituras",
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "precio": 21,
+    "costo": 30,
+    "stock": 63,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/804/4146/front_es.6.200.jpg",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": "2027-03-14"
+  },
+  {
+    "id": "p-1797652941974",
+    "codigo": "7500478044177",
+    "nombre": "Bolsa Verde Pake Taxo Botanero",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "precio": 21,
+    "costo": 30,
+    "stock": 52,
+    "stockMin": 5,
+    "imagen": "📦",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": "2027-03-14"
+  },
+  {
+    "id": "p-1797652949896",
+    "codigo": "7500478013654",
+    "nombre": "Emperador vainilla 91g",
+    "categoria": "Panadería",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 18,
+    "costo": 20,
+    "stock": 7,
+    "stockMin": 5,
+    "imagen": "📦",
+    "etiquetas": [
+      "Best Seller",
+      "Nuevo"
+    ],
+    "caducidad": "2027-07-18"
+  },
+  {
+    "id": "p-1797653044251",
+    "codigo": "7500478013678",
+    "nombre": "Emperador combinado",
+    "categoria": "Panadería",
+    "proveedorId": "sup-femsa",
+    "proveedorNombre": "Coca-Cola FEMSA",
+    "precio": 18,
+    "costo": 25,
+    "stock": 2,
+    "stockMin": 1,
+    "imagen": "📦",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": ""
+  },
+  {
+    "id": "p-1797653120778",
+    "codigo": "7500478013661",
+    "nombre": "Emperador nuez",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "precio": 18,
+    "costo": 25,
+    "stock": 4,
+    "stockMin": 1,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/801/3661/front_es.7.200.jpg",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": ""
+  },
+  {
+    "id": "p-1797653302569",
+    "codigo": "7501030464242",
+    "nombre": "Tía Rosa doraditas 127g",
+    "categoria": "Panadería",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 15,
+    "costo": 20,
+    "stock": 16,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/103/046/4242/front_es.34.200.jpg",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": "2027-06-10"
+  },
+  {
+    "id": "p-1797653819201",
+    "codigo": "7501000140855",
+    "nombre": "Triki Trakes Marinela 85g",
+    "categoria": "Frituras",
+    "proveedorId": "sup-femsa",
+    "proveedorNombre": "Coca-Cola FEMSA",
+    "precio": 20,
+    "costo": 25,
+    "stock": 15,
+    "stockMin": 1,
+    "imagen": "📦",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": ""
+  },
+  {
+    "id": "p-1797654153378",
+    "codigo": "7500478012138",
+    "nombre": "Doritos incógnita",
+    "categoria": "Frituras",
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "precio": 25,
+    "costo": 29,
+    "stock": 14,
+    "stockMin": 5,
+    "imagen": "https://chedrauimx.vteximg.com.br/arquivos/ids/82573787/7500478012138_00.jpg?v=639332377000200000",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": "2027-03-21"
+  },
+  {
+    "id": "p-1797655008826",
+    "codigo": "7500810016206",
+    "nombre": "tartinas con zarzamora",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 20,
+    "costo": 25,
+    "stock": 12,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/081/001/6206/front_en.3.200.jpg",
+    "etiquetas": [
+      "Best Seller",
+      "Nuevo"
+    ],
+    "caducidad": "2027-04-22"
+  },
+  {
+    "id": "p-1797655082794",
+    "codigo": "560370026036",
+    "nombre": "Doritos dinamita flamin’ hot",
+    "categoria": "Frituras",
+    "proveedorId": "sup-femsa",
+    "proveedorNombre": "Coca-Cola FEMSA",
+    "precio": 25,
+    "costo": 29,
+    "stock": 6,
+    "stockMin": 2,
+    "imagen": "📦",
+    "etiquetas": [],
+    "caducidad": "2027-03-07"
+  },
+  {
+    "id": "p-1797655085638",
+    "codigo": "7501030426905",
+    "nombre": "Duo Pay Piña Marinela",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 22,
+    "costo": 25,
+    "stock": 1,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/103/042/6905/front_es.10.200.jpg",
+    "etiquetas": [
+      "Best Seller",
+      "Caduca Pronto",
+      "Nuevo"
+    ],
+    "caducidad": "2026-12-24"
+  },
+  {
+    "id": "p-1797655131301",
+    "codigo": "7501030426912",
+    "nombre": "Pay nuez Marinela",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-bimbo",
+    "proveedorNombre": "Grupo Bimbo",
+    "precio": 22,
+    "costo": 25,
+    "stock": 3,
+    "stockMin": 1,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/103/042/6912/front_en.7.200.jpg",
+    "etiquetas": [
+      "Best Seller",
+      "Caduca Pronto",
+      "Nuevo"
+    ],
+    "caducidad": "2026-12-31"
+  },
+  {
+    "id": "p-1797655249221",
+    "codigo": "7500478045938",
+    "nombre": "Receta Crujiente Min' Hot",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "precio": 22,
+    "costo": 25,
+    "stock": 7,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/804/5938/front_en.10.200.jpg",
+    "etiquetas": [
+      "Best Seller",
+      "Nuevo"
+    ],
+    "caducidad": "2027-05-02"
+  },
+  {
+    "id": "p-1797655297193",
+    "codigo": "7501011111028",
+    "nombre": "Rancheritos Sabritas",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "precio": 16,
+    "costo": 20,
+    "stock": 4,
+    "stockMin": 2,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/101/111/1028/front_es.16.200.jpg",
+    "etiquetas": [],
+    "caducidad": "2027-03-21"
+  },
+  {
+    "id": "p-1797655336372",
+    "codigo": "7500478038671",
+    "nombre": "Receta cru jalapeño 57gr",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "precio": 22,
+    "costo": 25,
+    "stock": 3,
+    "stockMin": 1,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/803/8671/front_en.7.200.jpg",
+    "etiquetas": [
+      "Best Seller",
+      "Nuevo"
+    ],
+    "caducidad": "2027-03-28"
+  },
+  {
+    "id": "p-1797655382960",
+    "codigo": "7500478044092",
+    "nombre": "Adobadas Sabritas",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "precio": 20,
+    "costo": 25,
+    "stock": 1,
+    "stockMin": 1,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/804/4092/front_es.9.200.jpg",
+    "etiquetas": [
+      "Best Seller",
+      "Nuevo"
+    ],
+    "caducidad": "2027-03-14"
+  },
+  {
+    "id": "p-1797655488214",
+    "codigo": "7501011143586",
+    "nombre": "Cheetos torciditos",
+    "categoria": "Frituras",
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "precio": 16,
+    "costo": 20,
+    "stock": 32,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/101/114/3586/front_es.36.200.jpg",
+    "etiquetas": [
+      "Best Seller"
+    ],
+    "caducidad": "2027-03-14"
+  },
+  {
+    "id": "p-1797655814776",
+    "codigo": "7500478046676",
+    "nombre": "Cheetos Xtra Flamin Hot",
+    "categoria": "Frituras",
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "precio": 20,
+    "costo": 24,
+    "stock": 32,
+    "stockMin": 1,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/804/6676/front_es.9.200.jpg",
+    "etiquetas": [
+      "Best Seller",
+      "Nuevo"
+    ],
+    "caducidad": "2027-03-07"
+  },
+  {
+    "id": "p-1797656067698",
+    "codigo": "7500478044467",
+    "nombre": "Doritos Sabritas nacho bolzaza",
+    "categoria": "Frituras",
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "precio": 30,
+    "costo": 35,
+    "stock": 22,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/804/4467/front_en.25.200.jpg",
+    "etiquetas": [
+      "Best Seller",
+      "Nuevo"
+    ],
+    "caducidad": "2027-03-07"
+  },
+  {
+    "id": "p-1797656271124",
+    "codigo": "7500478022168",
+    "nombre": "Kacang enchilado",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "precio": 17,
+    "costo": 20,
+    "stock": 11,
+    "stockMin": 5,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/802/2168/front_en.5.200.jpg",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": "2027-05-09"
+  },
+  {
+    "id": "p-1797656429474",
+    "codigo": "7500478026555",
+    "nombre": "Karate Japonés",
+    "categoria": "Frituras",
+    "proveedorId": "sup-mayorista",
+    "proveedorNombre": "Abarrotes Mayorista",
+    "precio": 22,
+    "costo": 25,
+    "stock": 3,
+    "stockMin": 1,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/047/802/6555/front_es.3.200.jpg",
+    "etiquetas": [
+      "Best Seller",
+      "Nuevo"
+    ],
+    "caducidad": "2027-02-28"
+  },
+  {
+    "id": "p-1797656584521",
+    "codigo": "7501000601745",
+    "nombre": "Florentina sobre cajeta",
+    "categoria": "Abarrotes",
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "precio": 15,
+    "costo": 20,
+    "stock": 4,
+    "stockMin": 1,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/100/060/1745/front_es.31.200.jpg",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": "2027-03-28"
+  },
+  {
+    "id": "p-1797656698069",
+    "codigo": "7501000601738",
+    "nombre": "Florentinas Sabor Fresa",
+    "categoria": "Panadería",
+    "proveedorId": "sup-sabritas",
+    "proveedorNombre": "Sabritas Pepsico",
+    "precio": 15,
+    "costo": 20,
+    "stock": 7,
+    "stockMin": 1,
+    "imagen": "https://images.openfoodfacts.org/images/products/750/100/060/1738/front_es.12.200.jpg",
+    "etiquetas": [
+      "Nuevo"
+    ],
+    "caducidad": "2027-03-28"
   }
 ]
