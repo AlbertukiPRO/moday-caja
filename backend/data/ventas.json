@@ -36,5 +36,24 @@
         "subtotal": 90
       }
     ]
+  },
+  {
+    "folio": "V-1003",
+    "fecha": "2026-12-19T07:01:31.417Z",
+    "metodoPago": "Efectivo",
+    "total": 25,
+    "recibido": 50,
+    "cambio": 25,
+    "enCorte": true,
+    "items": [
+      {
+        "id": "p-1797655085638",
+        "codigo": "7501030426905",
+        "nombre": "Dúo Pay Piña Marinela",
+        "precio": 25,
+        "cantidad": 1,
+        "subtotal": 25
+      }
+    ]
   }
 ]
